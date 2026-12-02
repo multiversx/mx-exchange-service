@@ -8,7 +8,7 @@ import {
 import { DistributionTransactionsService } from './services/distribution.transactions.service';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { DistributionAbiService } from './services/distribution.abi.service';
 import { scAddress } from 'src/config';
 
@@ -31,7 +31,7 @@ export class DistributionResolver {
         });
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimLockedAssets(
         @AuthUser() user: UserAuthResult,
@@ -39,7 +39,7 @@ export class DistributionResolver {
         return this.transactionsService.claimLockedAssets(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => String)
     async distributedLockedAssets(
         @AuthUser() user: UserAuthResult,

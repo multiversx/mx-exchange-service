@@ -23,7 +23,7 @@ import {
     ContestTokenStats,
     LeaderBoardResponse,
 } from '../types';
-import { JwtOrNativeAuthGuard } from 'src/modules/auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from 'src/modules/auth/native.auth.guard';
 import { AuthUser } from 'src/modules/auth/auth.user';
 import { UserAuthResult } from 'src/modules/auth/user.auth.result';
 import { TradingContestParticipant } from '../schemas/trading.contest.participant.schema';
@@ -94,7 +94,7 @@ export class TradingContestController {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Post('/:uuid/participants')
     async joinContest(
         @Param('uuid') uuid: string,

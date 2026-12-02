@@ -1,7 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { tokenCollection } from 'src/utils/token.converters';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { DecodeAttributesArgs } from '../proxy/models/proxy.args';
 import {
     LockedTokenAttributesModel,
@@ -39,7 +39,7 @@ export class LockedLpTokenResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [LpProxyTokenAttributesModel])
     async lpProxyTokenAttributes(
         @Args('args') args: DecodeAttributesArgs,

@@ -3,7 +3,7 @@ import { Args, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import {
     ClaimRewardsArgs,
     CompoundRewardsArgs,
@@ -17,7 +17,7 @@ import { FarmTransactionServiceV1_2 } from './v1.2/services/farm.v1.2.transactio
 import { farmVersion } from 'src/utils/farm.utils';
 import { FarmVersion } from './models/farm.model';
 import { FarmTransactionFactory } from './farm.transaction.factory';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { UserInputError } from '@nestjs/apollo';
 
 @Resolver()
@@ -28,7 +28,7 @@ export class FarmTransactionResolver {
         private readonly farmTransactionV1_2: FarmTransactionServiceV1_2,
     ) {}
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeFarmTokens(
         @Args() args: MergeFarmTokensArgs,
@@ -39,7 +39,7 @@ export class FarmTransactionResolver {
             .mergeFarmTokens(user.address, args.farmAddress, args.payments);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async endProduceRewards(
         @Args('farmAddress') farmAddress: string,
@@ -53,7 +53,7 @@ export class FarmTransactionResolver {
             .endProduceRewards(user.address, farmAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setPerBlockRewardAmount(
         @Args('farmAddress') farmAddress: string,
@@ -68,7 +68,7 @@ export class FarmTransactionResolver {
             .setPerBlockRewardAmount(user.address, farmAddress, amount);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async startProduceRewards(
         @Args('farmAddress') farmAddress: string,
@@ -82,7 +82,7 @@ export class FarmTransactionResolver {
             .startProduceRewards(user.address, farmAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setPenaltyPercent(
         @Args('farmAddress') farmAddress: string,
@@ -97,7 +97,7 @@ export class FarmTransactionResolver {
             .setPenaltyPercent(user.address, farmAddress, percent);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setMinimumFarmingEpochs(
         @Args('farmAddress') farmAddress: string,
@@ -112,7 +112,7 @@ export class FarmTransactionResolver {
             .setMinimumFarmingEpochs(user.address, farmAddress, epochs);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setTransferExecGasLimit(
         @Args('farmAddress') farmAddress: string,
@@ -127,7 +127,7 @@ export class FarmTransactionResolver {
             .setTransferExecGasLimit(user.address, farmAddress, gasLimit);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setBurnGasLimit(
         @Args('farmAddress') farmAddress: string,
@@ -142,7 +142,7 @@ export class FarmTransactionResolver {
             .setBurnGasLimit(user.address, farmAddress, gasLimit);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async pauseFarm(
         @Args('farmAddress') farmAddress: string,
@@ -156,7 +156,7 @@ export class FarmTransactionResolver {
             .pause(user.address, farmAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async resumeFarm(
         @Args('farmAddress') farmAddress: string,
@@ -170,7 +170,7 @@ export class FarmTransactionResolver {
             .resume(user.address, farmAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async registerFarmToken(
         @Args('farmAddress') farmAddress: string,
@@ -193,7 +193,7 @@ export class FarmTransactionResolver {
             );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setLocalRolesFarmToken(
         @Args('farmAddress') farmAddress: string,
@@ -207,7 +207,7 @@ export class FarmTransactionResolver {
             .setLocalRolesFarmToken(user.address, farmAddress);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async enterFarm(
         @Args() args: EnterFarmArgs,
@@ -218,7 +218,7 @@ export class FarmTransactionResolver {
             .enterFarm(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async exitFarm(
         @Args() args: ExitFarmArgs,
@@ -229,7 +229,7 @@ export class FarmTransactionResolver {
             .exitFarm(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimRewards(
         @Args() args: ClaimRewardsArgs,
@@ -240,7 +240,7 @@ export class FarmTransactionResolver {
             .claimRewards(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async compoundRewards(
         @Args() args: CompoundRewardsArgs,
@@ -251,7 +251,7 @@ export class FarmTransactionResolver {
             .compoundRewards(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async migrateToNewFarm(
         @Args() args: ExitFarmArgs,
@@ -263,7 +263,7 @@ export class FarmTransactionResolver {
         return this.farmTransactionV1_2.migrateToNewFarm(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setFarmMigrationConfig(
         @Args() args: FarmMigrationConfigArgs,
@@ -281,7 +281,7 @@ export class FarmTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async stopRewardsAndMigrateRps(
         @Args('farmAddress') farmAddress: string,

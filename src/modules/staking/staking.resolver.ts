@@ -3,7 +3,7 @@ import { Args, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { BatchFarmRewardsComputeArgs } from '../farm/models/farm.args';
 import { DecodeAttributesArgs } from '../proxy/models/proxy.args';
 import {
@@ -27,7 +27,7 @@ import { StakingService } from './services/staking.service';
 import { StakingTransactionService } from './services/staking.transactions.service';
 import { StakingAbiService } from './services/staking.abi.service';
 import { StakingComputeService } from './services/staking.compute.service';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { StakeAddressValidationPipe } from './validators/stake.address.validator';
 import { UserTotalBoostedPosition } from '../farm/models/farm.model';
 import { StakingFarmsResponse } from './models/staking.farms.response';
@@ -153,7 +153,7 @@ export class StakingResolver {
         return this.stakingAbi.lastErrorMessage(stakeAddress);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [StakingTokenAttributesModel])
     async stakingTokenAttributes(
         @Args('args') args: DecodeAttributesArgs,
@@ -161,7 +161,7 @@ export class StakingResolver {
         return this.stakingService.decodeStakingTokenAttributes(args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UnbondTokenAttributesModel])
     async unboundTokenAttributes(
         @Args('args') args: DecodeAttributesArgs,
@@ -169,7 +169,7 @@ export class StakingResolver {
         return this.stakingService.decodeUnboundTokenAttributes(args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [StakingRewardsModel])
     async getStakingRewardsForPosition(
         @Args('stakingPositions') args: BatchFarmRewardsComputeArgs,
@@ -181,7 +181,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [StakingBoostedRewardsModel], {
         description: 'Returns staking boosted rewards for the user',
     })
@@ -196,7 +196,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => OptimalCompoundModel)
     async getOptimalCompoundFrequency(
         @Args('stakeAddress') stakeAddress: string,
@@ -210,7 +210,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UserTotalBoostedPosition], {
         description:
             'Returns the total staked position of the user in the staking contract',
@@ -287,7 +287,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async stakeFarm(
         @Args() args: StakeFarmArgs,
@@ -300,7 +300,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unstakeFarm(
         @Args() args: GenericStakeFarmArgs,
@@ -313,7 +313,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async migrateTotalStakingPosition(
         @Args('stakeAddresses', { type: () => [String] })
@@ -329,7 +329,7 @@ export class StakingResolver {
         return (await Promise.all(promises)).flat();
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setPerSecondRewardAmount(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -344,7 +344,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setMaxApr(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -359,7 +359,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setMinUnbondEpochs(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -374,7 +374,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async startProduceRewards(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -388,7 +388,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async endProduceRewards(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -402,7 +402,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async addAddressToWhitelist(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -418,7 +418,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async removeAddressFromWhitelist(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -434,7 +434,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async registerFarmToken(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -453,7 +453,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async pauseStaking(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -467,7 +467,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async resumeStaking(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -481,7 +481,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setLocalRolesFarmToken(
         @Args('farmStakeAddress') farmStakeAddress: string,
@@ -496,7 +496,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unbondFarm(
         @Args() args: GenericStakeFarmArgs,
@@ -509,7 +509,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimStakingRewards(
         @Args() args: GenericStakeFarmArgs,
@@ -522,7 +522,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimStakingRewardsWithNewValue(
         @Args() args: ClaimRewardsWithNewValueArgs,
@@ -536,7 +536,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async compoundStakingRewards(
         @Args() args: GenericStakeFarmArgs,
@@ -549,7 +549,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimStakingBoostedRewards(
         @Args('stakeAddress') stakeAddress: string,
@@ -561,7 +561,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async topUpRewards(
         @Args() args: GenericStakeFarmArgs,
@@ -578,7 +578,7 @@ export class StakingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeStakeFarmTokens(
         @Args() args: StakeFarmArgs,

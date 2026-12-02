@@ -27,7 +27,7 @@ import { CacheService } from 'src/services/caching/cache.service';
 import { AnalyticsRepositoryService } from 'src/services/database/repositories/analytics.repository';
 import { AnalyticsModel } from './models/analytics.model';
 import { AnalyticsArgs } from './args/analytics.args';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { SettingsRepositoryService } from 'src/services/database/repositories/settings.repository';
 import { SettingsDocument } from './schemas/settings.schema';
 import { SettingsArgs } from './args/settings.args';
@@ -47,7 +47,7 @@ export class RemoteConfigController {
         @Inject(PUB_SUB) private pubSub: RedisPubSub,
     ) {}
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/flags')
     async addRemoteConfigFlag(
         @Body() flag: FlagArgs,
@@ -73,7 +73,7 @@ export class RemoteConfigController {
         }
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Put('/flags')
     async updateRemoteConfigFlag(
         @Body() flag: FlagArgs,
@@ -108,13 +108,13 @@ export class RemoteConfigController {
         }
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/flags')
     async getRemoteConfigFlags(): Promise<FlagModel[]> {
         return await this.flagRepositoryService.find({});
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/flags/:nameOrID')
     async getRemoteConfigFlag(
         @Param('nameOrID') nameOrID: string,
@@ -132,7 +132,7 @@ export class RemoteConfigController {
             });
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Delete('/flags/:nameOrID')
     async deleteRemoteConfigFlag(
         @Param('nameOrID') nameOrID: string,
@@ -151,7 +151,7 @@ export class RemoteConfigController {
         return false;
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/sc-address')
     async addRemoteConfigSCAddress(
         @Body() scAddress: SCAddressModel,
@@ -183,13 +183,13 @@ export class RemoteConfigController {
         }
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/sc-address')
     async getRemoteConfigSCAddresses(): Promise<SCAddressModel[]> {
         return await this.scAddressRepositoryService.find({});
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/sc-address/:addressOrID')
     async getRemoteConfigSCAddress(
         @Param('addressOrID') addressOrID: string,
@@ -207,7 +207,7 @@ export class RemoteConfigController {
             });
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Delete('/sc-address/:addressOrID')
     async deleteRemoteConfigSCAddress(
         @Param('addressOrID') addressOrID: string,
@@ -228,13 +228,13 @@ export class RemoteConfigController {
         return false;
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/analytics')
     async getAnalyticsRemoteConfigs(): Promise<AnalyticsModel[]> {
         return await this.analyticsRepositoryService.find({});
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/analytics')
     async upsertAnalyticsRemoteConfig(
         @Body() analytics: AnalyticsArgs,
@@ -266,7 +266,7 @@ export class RemoteConfigController {
         }
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/cache/delete-keys')
     async deleteCacheKeys(
         @Body() cacheKeys: CacheKeysArgs,
@@ -279,7 +279,7 @@ export class RemoteConfigController {
         return res.status(200).send();
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @UsePipes(ValidationPipe)
     @Post('/settings')
     async upsertRemoteConfigSetting(
@@ -293,13 +293,13 @@ export class RemoteConfigController {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/settings')
     async getRemoteConfigSettings(): Promise<SettingsDocument[]> {
         return await this.settingsRepositoryService.find({});
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/settings/:nameOrID')
     async getRemoteConfigSetting(
         @Param('nameOrID') nameOrID: string,
@@ -309,7 +309,7 @@ export class RemoteConfigController {
         });
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/settings/category/:category')
     async getRemoteConfigSettingsByCategory(
         @Param('category') category: SettingsCategoryEnum,
@@ -317,7 +317,7 @@ export class RemoteConfigController {
         return await this.settingsRepositoryService.find({ category });
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @UsePipes(ValidationPipe)
     @Put('/settings/:nameOrID')
     async updateRemoteConfigSetting(
@@ -330,7 +330,7 @@ export class RemoteConfigController {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Delete('/settings/:nameOrID')
     async deleteRemoteConfigSetting(
         @Param('nameOrID') nameOrID: string,
@@ -344,7 +344,7 @@ export class RemoteConfigController {
         }
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Delete('/settings/category/:category')
     async deleteRemoteConfigSettingsByCategory(
         @Param('category') category: SettingsCategoryEnum,
@@ -355,7 +355,7 @@ export class RemoteConfigController {
         return settings;
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @UsePipes(
         new ValidationPipe({
             transform: true,

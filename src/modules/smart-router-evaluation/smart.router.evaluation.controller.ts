@@ -9,7 +9,7 @@ import { SmartRouterEvaluationService } from './services/smart.router.evaluation
 import { SwapRoute } from './schemas/swap.route.schema';
 import { SwapsEvaluationParams } from './dtos/swaps.evaluation.params';
 import { BaseEsdtToken } from '../tokens/models/esdtToken.model';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 
 @Controller('smart-router')
 export class SmartRouterEvaluationController {
@@ -17,7 +17,7 @@ export class SmartRouterEvaluationController {
         private readonly smartRouterEvaluationService: SmartRouterEvaluationService,
     ) {}
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/swaps')
     async getComparisonSwapRoutes(
         @Query(
@@ -33,7 +33,7 @@ export class SmartRouterEvaluationController {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/swaps/tokens')
     async getDistinctTokens(): Promise<{
         tokensIn: string[];

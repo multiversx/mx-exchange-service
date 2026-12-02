@@ -80,7 +80,6 @@
         "helmet": "^8.3.0",
         "ioredis": "^5.10.1",
         "js-yaml": "^4.1.0",
-        "jsonwebtoken": "^9.0.3",
         "lru-cache": "^11.5.0",
         "merkletreejs": "^0.6.0",
         "moment": "^2.30.1",

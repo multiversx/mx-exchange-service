@@ -3,7 +3,7 @@ import { LockedTokenWrapperTransactionService } from './services/locked-token-wr
 import { LockedTokenWrapperModel } from './models/locked-token-wrapper.model';
 import { scAddress } from '../../config';
 import { UseGuards } from '@nestjs/common';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { TransactionModel } from '../../models/transaction.model';
 import { InputTokenModel } from '../../models/inputToken.model';
 import { AuthUser } from '../auth/auth.user';
@@ -41,7 +41,7 @@ export class LockedTokenWrapperResolver {
         });
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unwrapLockedToken(
         @Args('inputTokens') inputTokens: InputTokenModel,
@@ -53,7 +53,7 @@ export class LockedTokenWrapperResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async wrapLockedToken(
         @Args('inputTokens') inputTokens: InputTokenModel,

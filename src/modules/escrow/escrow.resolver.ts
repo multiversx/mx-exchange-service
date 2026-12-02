@@ -4,7 +4,7 @@ import { scAddress } from 'src/config';
 import { InputTokenModel } from 'src/models/inputToken.model';
 import { TransactionModel } from 'src/models/transaction.model';
 import { AuthUser } from '../auth/auth.user';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { UserAuthResult } from '../auth/user.auth.result';
 import {
     EscrowModel,
@@ -52,7 +52,7 @@ export class EscrowResolver {
         });
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [ScheduledTransferModel], {
         description: 'Get all scheduled transfers for a given user',
     })
@@ -62,14 +62,14 @@ export class EscrowResolver {
         return this.escrowAbi.scheduledTransfers(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [String], {
         description: 'Get all senders for a given receiver',
     })
     async escrowSenders(@AuthUser() user: UserAuthResult): Promise<string[]> {
         return this.escrowAbi.allSenders(user.address);
     }
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [String], {
         description: 'Get all receivers for a given sender',
     })
@@ -92,7 +92,7 @@ export class EscrowResolver {
         return this.escrowAbi.allReceivers(address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => Number, {
         nullable: true,
         description: 'Get sender last transfer epoch; used for cooldown period',
@@ -106,7 +106,7 @@ export class EscrowResolver {
         return value > 0 ? value : undefined;
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => Number, { nullable: true })
     async receiverLastTransferEpoch(
         @AuthUser() user: UserAuthResult,
@@ -123,7 +123,7 @@ export class EscrowResolver {
         return value > 0 ? value : undefined;
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel, {
         description: 'Generate transaction to receive escrowed tokens',
     })
@@ -134,7 +134,7 @@ export class EscrowResolver {
         return this.escrowTransaction.withdraw(senderAddress, user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel, {
         description:
             'Generate transaction to cancel escrowed transfers; used only by admins',
@@ -151,7 +151,7 @@ export class EscrowResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel, {
         description: 'Generate transaction to lock tokens in escrow',
     })
@@ -172,7 +172,7 @@ export class EscrowResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [SCPermissions], { description: 'Get address permissions' })
     async escrowPermissions(
         @AuthUser() user: UserAuthResult,

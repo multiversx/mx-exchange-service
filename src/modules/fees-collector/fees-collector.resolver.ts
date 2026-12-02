@@ -8,7 +8,7 @@ import { FeesCollectorService } from './services/fees-collector.service';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { UseGuards } from '@nestjs/common';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { scAddress } from '../../config';
 import { EsdtTokenPayment } from '../../models/esdtTokenPayment.model';
 import {
@@ -20,7 +20,7 @@ import { FeesCollectorAbiService } from './services/fees-collector.abi.service';
 import { WeeklyRewardsSplittingAbiService } from 'src/submodules/weekly-rewards-splitting/services/weekly-rewards-splitting.abi.service';
 import { FeesCollectorTransactionService } from './services/fees-collector.transaction.service';
 import { FeesCollectorComputeService } from './services/fees-collector.compute.service';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 
 @Resolver(() => FeesCollectorModel)
 export class FeesCollectorResolver {
@@ -42,7 +42,7 @@ export class FeesCollectorResolver {
         return this.feesCollectorService.feesCollector();
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel, {
         description: 'Add or remove known contracts',
     })
@@ -59,7 +59,7 @@ export class FeesCollectorResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel, {
         description: 'Remove reward tokens',
     })
@@ -129,7 +129,7 @@ export class UserEntryFeesCollectorResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => UserEntryFeesCollectorModel)
     async userFeesCollector(
         @AuthUser() user: UserAuthResult,
@@ -140,7 +140,7 @@ export class UserEntryFeesCollectorResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => FeesCollectorTransactionModel)
     async claimFeesRewards(
         @AuthUser() user: UserAuthResult,
@@ -151,7 +151,7 @@ export class UserEntryFeesCollectorResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async updateEnergyForUser(
         @AuthUser() user: UserAuthResult,
@@ -159,7 +159,7 @@ export class UserEntryFeesCollectorResolver {
         return this.feesCollectorTransaction.updateEnergyForUser(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => String)
     async userLastWeekRewards(
         @AuthUser() user: UserAuthResult,

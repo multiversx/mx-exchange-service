@@ -13,7 +13,7 @@ import { GetPairsArgs, PairModel } from '../pair/models/pair.model';
 import { EnableSwapByUserConfig, FactoryModel } from './models/factory.model';
 import { RouterTransactionService } from './services/router.transactions.service';
 import { constantsConfig } from 'src/config';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { RemoteConfigGetterService } from '../remote-config/remote-config.getter.service';
@@ -26,7 +26,7 @@ import {
 } from './models/filter.args';
 import { RouterAbiService } from './services/router.abi.service';
 import { RouterComputeService } from './services/router.compute.service';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { PairsResponse } from '../pair/models/pairs.response';
 import ConnectionArgs, {
     getPagingParameters,
@@ -222,7 +222,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async createPair(
         @Args('firstTokenID') firstTokenID: string,
@@ -236,7 +236,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async upgradePair(
         @Args('firstTokenID') firstTokenID: string,
@@ -253,7 +253,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async issueLPToken(
         @Args('address') address: string,
@@ -269,7 +269,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async setLocalRoles(
         @Args('address') address: string,
@@ -278,7 +278,7 @@ export class RouterResolver {
         return this.routerTransaction.setLocalRoles(user.address, address);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setState(
         @Args('address') address: string,
@@ -289,7 +289,7 @@ export class RouterResolver {
         return this.routerTransaction.setState(user.address, address, enable);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setFee(
         @Args('pairAddress') pairAddress: string,
@@ -308,7 +308,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setPairCreationEnabled(
         @Args('enabled') enabled: boolean,
@@ -321,7 +321,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async clearPairTemporaryOwnerStorage(
         @AuthUser() user: UserAuthResult,
@@ -332,7 +332,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setTemporaryOwnerPeriod(
         @Args('periodBlocks') periodBlocks: string,
@@ -345,7 +345,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setPairTemplateAddress(
         @Args('address') address: string,
@@ -358,7 +358,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setLocalRolesOwner(
         @Args({ name: 'args', type: () => SetLocalRoleOwnerArgs })
@@ -369,7 +369,7 @@ export class RouterResolver {
         return this.routerTransaction.setLocalRolesOwner(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async removePair(
         @Args('firstTokenID') firstTokenID: string,
@@ -384,7 +384,7 @@ export class RouterResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async setSwapEnabledByUser(
         @Args('inputTokens') inputTokens: InputTokenModel,

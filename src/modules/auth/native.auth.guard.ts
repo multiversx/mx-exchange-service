@@ -15,49 +15,21 @@ import { Logger } from 'winston';
 
 @Injectable()
 export class NativeAuthGuard implements CanActivate {
-    private readonly authServer: NativeAuthServer;
-    private impersonateAddress: string;
+    private authServer?: NativeAuthServer;
 
     constructor(
         private readonly apiConfigService: ApiConfigService,
         private readonly cachingService: CacheService,
         @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
-    ) {
-        this.authServer = new NativeAuthServer({
-            apiUrl: this.apiConfigService.getApiUrl(),
-            maxExpirySeconds:
-                this.apiConfigService.getNativeAuthMaxExpirySeconds(),
-            acceptedOrigins:
-                this.apiConfigService.getNativeAuthAcceptedOrigins(),
-            validateImpersonateUrl: this.apiConfigService.getImpersonateUrl(),
-            cache: {
-                getValue: async <T>(key: string): Promise<T | undefined> => {
-                    if (key === 'block:timestamp:latest') {
-                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                        // @ts-ignore
-                        return new Date().getTime() / 1000;
-                    }
-                    return await this.cachingService.get<T>(key);
-                },
-                setValue: async <T>(
-                    key: string,
-                    value: T,
-                    ttl: number,
-                ): Promise<void> => {
-                    await this.cachingService.set(key, value, ttl);
-                },
-            },
-        });
-    }
+    ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const ctx = GqlExecutionContext.create(context);
         const { req } = ctx.getContext();
 
-        if (req.headers !== undefined) {
-            this.impersonateAddress = req.headers['impersonate-address'];
-        }
-
+        // Kept local: one guard instance serves concurrent requests.
+        const impersonateAddress: string | undefined =
+            req.headers['impersonate-address'];
         const authorization: string = req.headers['authorization'];
         const origin = req.headers['origin'];
 
@@ -65,9 +37,10 @@ export class NativeAuthGuard implements CanActivate {
             throw new UnauthorizedException();
         }
         const jwt = authorization.replace('Bearer ', '');
+        const authServer = this.getAuthServer();
 
         try {
-            const userInfo = await this.authServer.validate(jwt);
+            const userInfo = await authServer.validate(jwt);
             if (
                 !UrlUtils.isLocalhost(origin) &&
                 origin !== userInfo.origin &&
@@ -90,14 +63,11 @@ export class NativeAuthGuard implements CanActivate {
             req.auth = userInfo;
             req.jwt = userInfo;
 
-            if (this.impersonateAddress) {
+            if (impersonateAddress) {
                 const admins = process.env.SECURITY_ADMINS.split(',');
                 if (admins.find((admin) => admin === userInfo.signerAddress)) {
-                    req.res.set(
-                        'X-Native-Auth-Address',
-                        this.impersonateAddress,
-                    );
-                    req.auth.address = this.impersonateAddress;
+                    req.res.set('X-Native-Auth-Address', impersonateAddress);
+                    req.auth.address = impersonateAddress;
                 }
             }
 
@@ -106,5 +76,40 @@ export class NativeAuthGuard implements CanActivate {
             this.logger.error(`${NativeAuthGuard.name}: ${error.message}`);
             return false;
         }
+    }
+
+    // Built on first use: Nest creates guards at boot in every container.
+    private getAuthServer(): NativeAuthServer {
+        if (!this.authServer) {
+            this.authServer = new NativeAuthServer({
+                apiUrl: this.apiConfigService.getApiUrl(),
+                maxExpirySeconds:
+                    this.apiConfigService.getNativeAuthMaxExpirySeconds(),
+                acceptedOrigins:
+                    this.apiConfigService.getNativeAuthAcceptedOrigins(),
+                validateImpersonateUrl:
+                    this.apiConfigService.getImpersonateUrl(),
+                cache: {
+                    getValue: async <T>(
+                        key: string,
+                    ): Promise<T | undefined> => {
+                        if (key === 'block:timestamp:latest') {
+                            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                            // @ts-ignore
+                            return new Date().getTime() / 1000;
+                        }
+                        return await this.cachingService.get<T>(key);
+                    },
+                    setValue: async <T>(
+                        key: string,
+                        value: T,
+                        ttl: number,
+                    ): Promise<void> => {
+                        await this.cachingService.set(key, value, ttl);
+                    },
+                },
+            });
+        }
+        return this.authServer;
     }
 }

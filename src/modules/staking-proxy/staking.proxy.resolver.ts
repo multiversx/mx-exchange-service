@@ -5,7 +5,7 @@ import { UserAuthResult } from '../auth/user.auth.result';
 import { EsdtToken } from 'src/modules/tokens/models/esdtToken.model';
 import { NftCollection } from 'src/modules/tokens/models/nftCollection.model';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import {
     BatchFarmRewardsComputeArgs,
     CalculateRewardsArgs,
@@ -85,7 +85,7 @@ export class StakingProxyResolver {
         return this.stakingProxyService.getLpFarmToken(parent.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [DualYieldTokenAttributesModel])
     dualYieldTokenAttributes(
         @Args('args') args: DecodeAttributesArgs,
@@ -133,7 +133,7 @@ export class StakingProxyResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async stakeFarmTokens(
         @Args() args: ProxyStakeFarmArgs,
@@ -142,7 +142,7 @@ export class StakingProxyResolver {
         return this.stakingProxyTransaction.stakeFarmTokens(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimDualYield(
         @Args() args: ClaimDualYieldArgs,
@@ -151,7 +151,7 @@ export class StakingProxyResolver {
         return this.stakingProxyTransaction.claimDualYield(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unstakeFarmTokens(
         @Args() args: UnstakeFarmTokensArgs,
@@ -163,7 +163,7 @@ export class StakingProxyResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [DualYieldRewardsModel])
     async getDualYieldRewardsForPosition(
         @Args('proxyStakingPositions') args: BatchFarmRewardsComputeArgs,
@@ -180,7 +180,7 @@ export class StakingProxyResolver {
         return this.stakingProxyService.getUnstakeTokensReceived(position);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel], {
         description:
             'Update staking / farm positions for total farm position from dual yield token',

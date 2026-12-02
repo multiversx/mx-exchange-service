@@ -6,7 +6,7 @@ import { InputTokenModel } from 'src/models/inputToken.model';
 import { EsdtToken } from 'src/modules/tokens/models/esdtToken.model';
 import { NftCollection } from 'src/modules/tokens/models/nftCollection.model';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import {
     PhaseModel,
     PriceDiscoveryModel,
@@ -201,7 +201,7 @@ export class PriceDiscoveryResolver {
         return this.priceDiscoveryService.getPriceDiscoveryContracts();
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async depositBatchOnPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,
@@ -215,7 +215,7 @@ export class PriceDiscoveryResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async depositOnPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,
@@ -229,7 +229,7 @@ export class PriceDiscoveryResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async withdrawBatchFromPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,
@@ -244,7 +244,7 @@ export class PriceDiscoveryResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async withdrawFromPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,
@@ -259,7 +259,7 @@ export class PriceDiscoveryResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async redeemTokensBatchFromPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,
@@ -274,7 +274,7 @@ export class PriceDiscoveryResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async redeemTokensFromPriceDiscovery(
         @Args('priceDiscoveryAddress') priceDiscoveryAddress: string,

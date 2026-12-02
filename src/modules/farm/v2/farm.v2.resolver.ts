@@ -4,7 +4,7 @@ import { FarmServiceV2 } from './services/farm.v2.service';
 import { FarmComputeServiceV2 } from './services/farm.v2.compute.service';
 import { FarmAbiServiceV2 } from './services/farm.v2.abi.service';
 import { UseGuards } from '@nestjs/common';
-import { JwtOrNativeAuthGuard } from 'src/modules/auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from 'src/modules/auth/native.auth.guard';
 import { UserAuthResult } from 'src/modules/auth/user.auth.result';
 import { AuthUser } from 'src/modules/auth/auth.user';
 import { farmVersion } from 'src/utils/farm.utils';
@@ -132,7 +132,7 @@ export class FarmResolverV2 {
         return this.farmAbi.accumulatedRewardsForWeek(parent.address, week);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UserTotalBoostedPosition], {
         description: 'Returns the total farm position of the user in the farm',
     })
@@ -165,7 +165,7 @@ export class FarmResolverV2 {
         });
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [BoostedRewardsModel], { nullable: true })
     async getFarmBoostedRewardsBatch(
         @Args('farmsAddresses', { type: () => [String] })

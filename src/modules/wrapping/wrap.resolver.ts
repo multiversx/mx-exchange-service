@@ -5,7 +5,7 @@ import { EsdtToken } from 'src/modules/tokens/models/esdtToken.model';
 import { WrapModel } from './models/wrapping.model';
 import { WrapService } from './services/wrap.service';
 import { WrapTransactionsService } from './services/wrap.transactions.service';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 
@@ -26,7 +26,7 @@ export class WrapResolver {
         return this.wrapService.getWrappingInfo();
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async wrapEgld(
         @Args('amount') amount: string,
@@ -35,7 +35,7 @@ export class WrapResolver {
         return this.transactionService.wrapEgld(user.address, amount);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unwrapEgld(
         @Args('amount') amount: string,
