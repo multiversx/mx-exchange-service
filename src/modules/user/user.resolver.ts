@@ -9,7 +9,7 @@ import {
 import { UserNftTokens } from './models/nfttokens.union';
 import { UserMetaEsdtService } from './services/user.metaEsdt.service';
 import { PaginationArgs } from '../dex.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { EsdtTokenInput } from '../tokens/models/esdtTokenInput.model';
@@ -29,7 +29,7 @@ export class UserResolver {
         private readonly userEnergyTransaction: UserEnergyTransactionService,
     ) {}
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UserToken])
     async userTokens(
         @AuthUser() user: UserAuthResult,
@@ -38,7 +38,7 @@ export class UserResolver {
         return this.userEsdt.getAllEsdtTokens(user.address, pagination);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UserNftTokens])
     async nfts(
         @Args() pagination: PaginationArgs,
@@ -51,7 +51,7 @@ export class UserResolver {
         return nfts.filter((nft) => nft !== undefined);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [OutdatedContract])
     async userOutdatedContracts(
         @Args('skipFeesCollector', { nullable: true })
@@ -64,7 +64,7 @@ export class UserResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel, { nullable: true })
     async updateEnergy(
         @AuthUser() user: UserAuthResult,
@@ -105,7 +105,7 @@ export class UserResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => UserNegativeEnergyCheck)
     async userNegativeEnergyCheck(
         @AuthUser() user: UserAuthResult,

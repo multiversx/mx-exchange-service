@@ -6,7 +6,7 @@ import { TransactionModel } from 'src/models/transaction.model';
 import { UseGuards } from '@nestjs/common';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { GraphQLError } from 'graphql';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
 
@@ -53,7 +53,7 @@ export class AutoRouterResolver extends SwapRouteResolver {
         }
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @ResolveField(() => [TransactionModel])
     async transactions(
         @Parent() parent: AutoRouteModel,

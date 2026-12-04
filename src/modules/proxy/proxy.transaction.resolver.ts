@@ -17,7 +17,7 @@ import { EnterFarmProxyValidationPipe } from './validators/enter.farm.proxy.valo
 import { WrappedFarmValidationPipe } from './validators/wrapped.farm.token.validator';
 import { UseGuards } from '@nestjs/common';
 import { TransactionModel } from '../../models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { InputTokenModel } from 'src/models/inputToken.model';
@@ -39,7 +39,7 @@ export class ProxyTransactionResolver {
         private readonly transactionsProxyFarmService: ProxyFarmTransactionsService,
     ) {}
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async addLiquidityProxyBatch(
         @Args(LiquidityTokensValidationPipe) args: AddLiquidityProxyArgs,
@@ -52,7 +52,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async addLiquidityProxy(
         @Args(LiquidityTokensValidationPipe) args: AddLiquidityProxyArgs,
@@ -65,7 +65,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async removeLiquidityProxy(
         @Args(WrappedLpValidationPipe) args: RemoveLiquidityProxyArgs,
@@ -81,7 +81,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async enterFarmProxy(
         @Args(EnterFarmProxyValidationPipe) args: EnterFarmProxyArgs,
@@ -94,7 +94,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async exitFarmProxy(
         @Args(WrappedFarmValidationPipe) args: ExitFarmProxyArgs,
@@ -110,7 +110,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimFarmRewardsProxy(
         @Args(WrappedFarmValidationPipe) args: ClaimFarmRewardsProxyArgs,
@@ -126,7 +126,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeWrappedLpTokens(
         @Args(
@@ -147,7 +147,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeWrappedFarmTokens(
         @Args('farmAddress') farmAddress: string,
@@ -170,7 +170,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async compoundRewardsProxy(
         @Args(WrappedFarmValidationPipe) args: CompoundRewardsProxyArgs,
@@ -186,7 +186,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async migrateToNewFarmProxy(
         @Args(WrappedFarmValidationPipe) args: ExitFarmProxyArgs,
@@ -202,7 +202,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel], {
         description:
             'Generate transactions to initialize the total farm positions for a user',
@@ -217,7 +217,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async increaseProxyPairTokenEnergy(
         @Args('payment') payment: InputTokenModel,
@@ -245,7 +245,7 @@ export class ProxyTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async increaseProxyFarmTokenEnergy(
         @Args('payment') payment: InputTokenModel,

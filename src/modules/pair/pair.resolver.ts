@@ -18,13 +18,13 @@ import {
     WhitelistArgs,
 } from './models/pair.args';
 import { PairTransactionService } from './services/pair.transactions.service';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { EsdtTokenPayment } from 'src/models/esdtTokenPayment.model';
 import { EsdtToken } from '../tokens/models/esdtToken.model';
 import { PairAbiService } from './services/pair.abi.service';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { FeesCollectorModel } from '../fees-collector/models/fees-collector.model';
 import { StateDataLoader } from '../state/services/state.dataloader';
 import { SimpleLockModel } from '../simple-lock/models/simple.lock.model';
@@ -180,7 +180,7 @@ export class PairResolver {
         return this.pairAbi.routerAddress(address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async addInitialLiquidityBatch(
         @Args() args: AddLiquidityArgs,
@@ -192,7 +192,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async addLiquidityBatch(
         @Args() args: AddLiquidityArgs,
@@ -212,7 +212,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async addLiquidity(
         @Args() args: AddLiquidityArgs,
@@ -221,7 +221,7 @@ export class PairResolver {
         return this.transactionService.addLiquidity(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async removeLiquidity(
         @Args() args: RemoveLiquidityArgs,
@@ -230,7 +230,7 @@ export class PairResolver {
         return this.transactionService.removeLiquidity(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async swapTokensFixedInput(
         @Args() args: SwapTokensFixedInputArgs,
@@ -239,7 +239,7 @@ export class PairResolver {
         return this.transactionService.swapTokensFixedInput(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async swapTokensFixedOutput(
         @Args() args: SwapTokensFixedOutputArgs,
@@ -251,7 +251,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async whitelist(
         @Args() args: WhitelistArgs,
@@ -261,7 +261,7 @@ export class PairResolver {
         return this.transactionService.whitelist(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async removeWhitelist(
         @Args() args: WhitelistArgs,
@@ -271,7 +271,7 @@ export class PairResolver {
         return this.transactionService.removeWhitelist(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async addTrustedSwapPair(
         @Args('pairAddress') pairAddress: string,
@@ -290,7 +290,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async removeTrustedSwapPair(
         @Args('pairAddress') pairAddress: string,
@@ -307,7 +307,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async pausePair(
         @Args('pairAddress') pairAddress: string,
@@ -317,7 +317,7 @@ export class PairResolver {
         return this.transactionService.pause(user.address, pairAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async resumePair(
         @Args('pairAddress') pairAddress: string,
@@ -327,7 +327,7 @@ export class PairResolver {
         return this.transactionService.resume(user.address, pairAddress);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setStateActiveNoSwaps(
         @Args('pairAddress') pairAddress: string,
@@ -340,7 +340,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setFeePercents(
         @Args('pairAddress') pairAddress: string,
@@ -357,7 +357,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setLockingDeadlineEpoch(
         @Args('pairAddress') pairAddress: string,
@@ -372,7 +372,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setLockingScAddress(
         @Args('pairAddress') pairAddress: string,
@@ -387,7 +387,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setUnlockEpoch(
         @Args('pairAddress') pairAddress: string,
@@ -402,7 +402,7 @@ export class PairResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel, {
         description:
             'Generate transaction to set the fees collector address and fees cut percentage for a pair',

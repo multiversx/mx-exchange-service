@@ -2,7 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { UserInputError } from '@nestjs/apollo';
 import { tokenCollection } from 'src/utils/token.converters';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { FarmTokenAttributesUnion } from '../farm/models/farmTokenAttributes.model';
 import { DecodeAttributesArgs } from '../proxy/models/proxy.args';
 import {
@@ -43,7 +43,7 @@ export class LockedFarmTokenResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [FarmProxyTokenAttributesModel])
     async farmProxyTokenAttributes(
         @Args('args') args: DecodeAttributesArgs,

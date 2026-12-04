@@ -1,7 +1,7 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
 import { FarmTransactionServiceV2 } from './services/farm.v2.transaction.service';
 import { UseGuards } from '@nestjs/common';
-import { JwtOrNativeAuthGuard } from 'src/modules/auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from 'src/modules/auth/native.auth.guard';
 import { TransactionModel } from 'src/models/transaction.model';
 import { AuthUser } from 'src/modules/auth/auth.user';
 import { UserAuthResult } from 'src/modules/auth/user.auth.result';
@@ -14,7 +14,7 @@ import { ApolloServerErrorCode } from '@apollo/server/errors';
 export class FarmTransactionResolverV2 {
     constructor(private readonly farmTransaction: FarmTransactionServiceV2) {}
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel], {
         description:
             'Generate transactions to initialize the total farm positions for a user',
@@ -42,7 +42,7 @@ export class FarmTransactionResolverV2 {
         return (await Promise.all(promises)).flat();
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel, {
         description: 'Generate transaction to claim only boosted rewards',
     })

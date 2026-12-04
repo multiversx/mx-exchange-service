@@ -6,7 +6,7 @@ import {
     UsePipes,
     ValidationPipe,
 } from '@nestjs/common';
-import { JwtOrNativeAdminGuard } from 'src/modules/auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from 'src/modules/auth/native.admin.guard';
 import { QueueTasksRequest } from '../entities/state.tasks.entities';
 import { StateTasksService } from '../services/state.tasks.service';
 
@@ -14,7 +14,7 @@ import { StateTasksService } from '../services/state.tasks.service';
 export class StateController {
     constructor(private readonly stateTasks: StateTasksService) {}
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @UsePipes(
         new ValidationPipe({
             transform: true,

@@ -272,15 +272,6 @@ export class ApiConfigService {
         return apiKey;
     }
 
-    getJwtSecret(): string {
-        const secret = this.configService.get<string>('JWT_SECRET');
-        if (!secret) {
-            throw new Error('No jwt secret present');
-        }
-
-        return secret;
-    }
-
     isAWSTimestreamRead(): boolean {
         const readFlag = this.configService.get<string>('AWS_TIMESTREAM_READ');
         if (!readFlag) {

@@ -6,7 +6,7 @@ import { UserAuthResult } from '../auth/user.auth.result';
 import { InputTokenModel } from 'src/models/inputToken.model';
 import { TransactionModel } from 'src/models/transaction.model';
 import { farmVersion } from 'src/utils/farm.utils';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { SimpleLockService } from './services/simple.lock.service';
 import { SimpleLockTransactionService } from './services/simple.lock.transactions.service';
 import { EmterFarmProxyTokensValidationPipe } from './validators/enter.farm.tokens.validator';
@@ -26,7 +26,7 @@ export class TransactionResolver {
         private readonly simpleLockTransactions: SimpleLockTransactionService,
     ) {}
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async lockTokens(
         @Args('inputTokens') inputTokens: InputTokenModel,
@@ -42,7 +42,7 @@ export class TransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unlockTokens(
         @Args('inputTokens', UnlockTokensValidationPipe)
@@ -60,7 +60,7 @@ export class TransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async addLiquidityLockedTokenBatch(
         @Args(
@@ -86,7 +86,7 @@ export class TransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async removeLiquidityLockedToken(
         @Args('inputTokens', LpProxyTokensValidationPipe)
@@ -108,7 +108,7 @@ export class TransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async enterFarmLockedToken(
         @Args(
@@ -132,7 +132,7 @@ export class TransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async exitFarmLockedToken(
         @Args('inputTokens', FarmProxyTokensValidationPipe)
@@ -174,7 +174,7 @@ export class TransactionResolver {
         }
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimRewardsFarmLockedToken(
         @Args('inputTokens', FarmProxyTokensValidationPipe)

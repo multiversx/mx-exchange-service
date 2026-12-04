@@ -15,38 +15,13 @@ import { UrlUtils } from '@multiversx/sdk-nestjs-common';
 
 @Injectable()
 export class NativeAdminGuard implements CanActivate {
-    private readonly authServer: NativeAuthServer;
+    private authServer?: NativeAuthServer;
 
     constructor(
         private readonly apiConfigService: ApiConfigService,
         private readonly cachingService: CacheService,
         @Inject(WINSTON_MODULE_NEST_PROVIDER) private readonly logger: Logger,
-    ) {
-        this.authServer = new NativeAuthServer({
-            apiUrl: this.apiConfigService.getApiUrl(),
-            maxExpirySeconds:
-                this.apiConfigService.getNativeAuthMaxExpirySeconds(),
-            acceptedOrigins:
-                this.apiConfigService.getNativeAuthAcceptedOrigins(),
-            cache: {
-                getValue: async <T>(key: string): Promise<T | undefined> => {
-                    if (key === 'block:timestamp:latest') {
-                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                        // @ts-ignore
-                        return new Date().getTime() / 1000;
-                    }
-                    return await this.cachingService.get<T>(key);
-                },
-                setValue: async <T>(
-                    key: string,
-                    value: T,
-                    ttl: number,
-                ): Promise<void> => {
-                    await this.cachingService.set(key, value, ttl);
-                },
-            },
-        });
-    }
+    ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const ctx = GqlExecutionContext.create(context);
@@ -59,9 +34,10 @@ export class NativeAdminGuard implements CanActivate {
             throw new UnauthorizedException();
         }
         const jwt = authorization.replace('Bearer ', '');
+        const authServer = this.getAuthServer();
 
         try {
-            const userInfo = await this.authServer.validate(jwt);
+            const userInfo = await authServer.validate(jwt);
             if (
                 !UrlUtils.isLocalhost(origin) &&
                 origin !== userInfo.origin &&
@@ -95,5 +71,38 @@ export class NativeAdminGuard implements CanActivate {
             }
             return false;
         }
+    }
+
+    // Built on first use: Nest creates guards at boot in every container.
+    private getAuthServer(): NativeAuthServer {
+        if (!this.authServer) {
+            this.authServer = new NativeAuthServer({
+                apiUrl: this.apiConfigService.getApiUrl(),
+                maxExpirySeconds:
+                    this.apiConfigService.getNativeAuthMaxExpirySeconds(),
+                acceptedOrigins:
+                    this.apiConfigService.getNativeAuthAcceptedOrigins(),
+                cache: {
+                    getValue: async <T>(
+                        key: string,
+                    ): Promise<T | undefined> => {
+                        if (key === 'block:timestamp:latest') {
+                            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                            // @ts-ignore
+                            return new Date().getTime() / 1000;
+                        }
+                        return await this.cachingService.get<T>(key);
+                    },
+                    setValue: async <T>(
+                        key: string,
+                        value: T,
+                        ttl: number,
+                    ): Promise<void> => {
+                        await this.cachingService.set(key, value, ttl);
+                    },
+                },
+            });
+        }
+        return this.authServer;
     }
 }

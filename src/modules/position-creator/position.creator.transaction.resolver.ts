@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { TransactionModel } from 'src/models/transaction.model';
 import { EsdtTokenPayment } from '@multiversx/sdk-exchange';
 import { PositionCreatorTransactionService } from './services/position.creator.transaction';
@@ -30,7 +30,7 @@ export class LiquidityPositionSingleTokenResolver {
     ) {}
 
     @ResolveField(() => [TransactionModel])
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     async transactions(
         @AuthUser() user: UserAuthResult,
         @Parent() parent: LiquidityPositionSingleTokenModel,
@@ -62,7 +62,7 @@ export class FarmPositionSingleTokenResolver {
     ) {}
 
     @ResolveField(() => [TransactionModel])
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     async transactions(
         @AuthUser() user: UserAuthResult,
         @Parent() parent: FarmPositionSingleTokenModel,
@@ -118,7 +118,7 @@ export class DualFarmPositionSingleTokenResolver {
     ) {}
 
     @ResolveField(() => [TransactionModel])
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     async transactions(
         @AuthUser() user: UserAuthResult,
         @Parent() parent: DualFarmPositionSingleTokenModel,
@@ -173,7 +173,7 @@ export class StakingPositionSingleTokenResolver {
     ) {}
 
     @ResolveField(() => [TransactionModel])
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     async transactions(
         @AuthUser() user: UserAuthResult,
         @Parent() parent: StakingPositionSingleTokenModel,
@@ -223,7 +223,7 @@ export class EnergyPositionSingleTokenResolver {
     ) {}
 
     @ResolveField(() => [TransactionModel])
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     async transactions(
         @AuthUser() user: UserAuthResult,
         @Parent() parent: EnergyPositionSingleTokenModel,
@@ -343,7 +343,7 @@ export class PositionCreatorTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async createFarmPositionDualTokens(
         @AuthUser() user: UserAuthResult,
@@ -367,7 +367,7 @@ export class PositionCreatorTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [TransactionModel])
     async createDualFarmPositionDualTokens(
         @AuthUser() user: UserAuthResult,
@@ -391,7 +391,7 @@ export class PositionCreatorTransactionResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async exitFarmPositionDualTokens(
         @AuthUser() user: UserAuthResult,

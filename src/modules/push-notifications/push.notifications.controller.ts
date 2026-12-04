@@ -6,7 +6,7 @@ import {
     UsePipes,
     ValidationPipe,
 } from '@nestjs/common';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import {
     XPortalApiService,
     XPortalPushNotificationsResult,
@@ -31,7 +31,7 @@ export class PushNotificationsController {
         private readonly pushNotificationsEnergyService: PushNotificationsEnergyService,
     ) {}
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/push-notifications/send')
     async sendPushNotifications(
         @Body() payload: PushNotificationPayload,
@@ -44,7 +44,7 @@ export class PushNotificationsController {
         return result === XPortalPushNotificationsResult.SUCCESS;
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @UsePipes(
         new ValidationPipe({
             transform: true,
@@ -78,7 +78,7 @@ export class PushNotificationsController {
         return { successful: 0, failed: addresses.length };
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/push-notifications/fees-collector-rewards')
     async sendFeesCollectorRewardsPushNotifications(
         @Body() payload: { targetEpoch: number },

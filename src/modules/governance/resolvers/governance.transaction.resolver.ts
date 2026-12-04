@@ -1,5 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { JwtOrNativeAuthGuard } from '../../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../../auth/native.auth.guard';
 import { UseGuards } from '@nestjs/common';
 import { TransactionModel } from '../../../models/transaction.model';
 import { VoteArgs } from '../models/governance.proposal.model';
@@ -14,7 +14,7 @@ export class GovernanceTransactionService {
     ) {
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async vote(
         @Args() args: VoteArgs,

@@ -4,7 +4,7 @@ import { scAddress } from 'src/config';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { TokenUnstakeModel, UnstakePairModel } from './models/token.unstake.model';
 import { TokenUnstakeTransactionService } from './services/token.unstake.transaction.service';
 import { TokenUnstakeAbiService } from './services/token.unstake.abi.service';
@@ -43,7 +43,7 @@ export class TokenUnstakeResolver {
         });
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [UnstakePairModel])
     async getUnlockedTokensForUser(
         @AuthUser() user: UserAuthResult,
@@ -51,7 +51,7 @@ export class TokenUnstakeResolver {
         return this.tokenUnstakeAbi.unlockedTokensForUser(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async claimUnlockedTokens(
         @AuthUser() user: UserAuthResult,
@@ -59,7 +59,7 @@ export class TokenUnstakeResolver {
         return this.tokenUnstakeTransactions.claimUnlockedTokens(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async cancelUnbond(
         @AuthUser() user: UserAuthResult,

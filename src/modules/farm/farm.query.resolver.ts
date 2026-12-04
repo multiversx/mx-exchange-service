@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { FarmFactoryService } from './farm.factory';
 import {
     BatchFarmRewardsComputeArgs,
@@ -27,7 +27,7 @@ export class FarmQueryResolver {
         return this.farmFactory.getFarms(filters);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => FarmTokenAttributesUnion)
     async farmTokenAttributes(
         @Args('farmAddress') farmAddress: string,
@@ -39,7 +39,7 @@ export class FarmQueryResolver {
             .decodeFarmTokenAttributes(identifier, attributes);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [RewardsModel])
     async getRewardsForPosition(
         @Args('farmsPositions') args: BatchFarmRewardsComputeArgs,
@@ -52,7 +52,7 @@ export class FarmQueryResolver {
             .getBatchRewardsForPosition(args.farmsPositions);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => ExitFarmTokensModel)
     async getExitFarmTokens(
         @Args('args') args: CalculateRewardsArgs,

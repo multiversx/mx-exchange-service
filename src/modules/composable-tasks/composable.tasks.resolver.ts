@@ -1,7 +1,7 @@
 import { Args, Int, Query, ResolveField, Resolver } from '@nestjs/graphql';
 import { ComposableTaskModel } from './models/composable.tasks.model';
 import { scAddress } from 'src/config';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { UseGuards } from '@nestjs/common';
 import { TransactionModel } from 'src/models/transaction.model';
 import { ComposableTasksTransactionService } from './services/composable.tasks.transaction';
@@ -27,7 +27,7 @@ export class ComposableTasksResolver {
         return this.abiService.smartSwapFeePercentage();
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async setSmartSwapFeePercentage(
         @Args('fee', { type: () => Int }) fee: number,

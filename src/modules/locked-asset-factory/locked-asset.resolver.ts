@@ -11,7 +11,7 @@ import { UnlockAssetsArgs } from './models/locked-asset.args';
 import { TransactionsLockedAssetService } from './services/transaction-locked-asset.service';
 import { NftCollection } from 'src/modules/tokens/models/nftCollection.model';
 import { DecodeAttributesArgs } from '../proxy/models/proxy.args';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { InputTokenModel } from 'src/models/inputToken.model';
@@ -51,7 +51,7 @@ export class LockedAssetResolver {
         return this.lockedAssetService.getLockedAssetInfo();
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async lockAssets(
         @Args('inputToken') inputToken: InputTokenModel,
@@ -60,7 +60,7 @@ export class LockedAssetResolver {
         return this.transactionsService.lockAssets(user.address, inputToken);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unlockAssets(
         @Args() args: UnlockAssetsArgs,
@@ -69,7 +69,7 @@ export class LockedAssetResolver {
         return this.transactionsService.unlockAssets(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeLockedAssetTokens(
         @Args('tokens', { type: () => [InputTokenModel] })
@@ -82,7 +82,7 @@ export class LockedAssetResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => [LockedAssetAttributesModel])
     async decodeLockedAssetAttributes(
         @Args('args') args: DecodeAttributesArgs,

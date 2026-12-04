@@ -5,7 +5,7 @@ import { UserAuthResult } from '../auth/user.auth.result';
 import { InputTokenModel } from 'src/models/inputToken.model';
 import { NftCollection } from 'src/modules/tokens/models/nftCollection.model';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import {
     MetabondingStakingModel,
     UserEntryModel,
@@ -38,7 +38,7 @@ export class MetabondingResolver {
         return this.metabondingService.getMetabondingStaking();
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => UserEntryModel)
     async metabondingStakedPosition(
         @AuthUser() user: UserAuthResult,
@@ -46,7 +46,7 @@ export class MetabondingResolver {
         return this.metabondingAbi.userEntry(user.address);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async stakeLockedAssetMetabonding(
         @Args('inputTokens', LockedTokenValidator) inputTokens: InputTokenModel,
@@ -58,7 +58,7 @@ export class MetabondingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unstakeMetabonding(
         @Args('unstakeAmount') unstakeAmount: string,
@@ -70,7 +70,7 @@ export class MetabondingResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async unbondMetabonding(
         @AuthUser() user: UserAuthResult,

@@ -2,7 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Args } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { DustConvertArgs } from './models/dust.converter.args';
@@ -13,7 +13,7 @@ import { DustConverterService } from './services/dust.converter.service';
 export class DustConverterResolver {
     constructor(private readonly dustConverterService: DustConverterService) { }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => DustConvertQuoteModel)
     async dustConvertQuote(
         @Args() args: DustConvertArgs,

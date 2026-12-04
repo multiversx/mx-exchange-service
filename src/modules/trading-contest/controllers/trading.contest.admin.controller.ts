@@ -10,7 +10,7 @@ import {
 import { TradingContestService } from '../services/trading.contest.service';
 import { TradingContest } from '../schemas/trading.contest.schema';
 import { CreateTradingContestDto } from '../dtos/create.contest.dto';
-import { JwtOrNativeAdminGuard } from 'src/modules/auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from 'src/modules/auth/native.admin.guard';
 
 @Controller('trading-contests')
 export class TradingContestAdminController {
@@ -18,7 +18,7 @@ export class TradingContestAdminController {
         private readonly tradingContestService: TradingContestService,
     ) {}
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Post('/')
     @UsePipes(
         new ValidationPipe({
@@ -32,7 +32,7 @@ export class TradingContestAdminController {
         return this.tradingContestService.createContest(createContestDto);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Get('/')
     async getAllContests(): Promise<TradingContest[]> {
         return this.tradingContestService.getContests();

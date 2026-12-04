@@ -6,7 +6,7 @@ import { AuthUser } from '../auth/auth.user';
 import { UserAuthResult } from '../auth/user.auth.result';
 import { InputTokenModel } from 'src/models/inputToken.model';
 import { TransactionModel } from 'src/models/transaction.model';
-import { JwtOrNativeAuthGuard } from '../auth/jwt.or.native.auth.guard';
+import { NativeAuthGuard } from '../auth/native.auth.guard';
 import { EsdtToken } from '../tokens/models/esdtToken.model';
 import { NftCollection } from '../tokens/models/nftCollection.model';
 import {
@@ -22,7 +22,7 @@ import { EnergyService } from './services/energy.service';
 import { EnergyTransactionService } from './services/energy.transaction.service';
 import { LockedEnergyTokensValidationPipe } from './validators/locked.tokens.validator';
 import { EnergyAbiService } from './services/energy.abi.service';
-import { JwtOrNativeAdminGuard } from '../auth/jwt.or.native.admin.guard';
+import { NativeAdminGuard } from '../auth/native.admin.guard';
 import { EnergyComputeService } from './services/energy.compute.service';
 import BigNumber from 'bignumber.js';
 
@@ -38,7 +38,7 @@ export class UserEnergyResolver {
         return this.energyCompute.computeLeagueByEnergy(parent.amount);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => UserEnergyModel)
     async userEnergy(
         @AuthUser() user: UserAuthResult,
@@ -106,7 +106,7 @@ export class EnergyResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async lockTokensEnergy(
         @Args('inputTokens') inputTokens: InputTokenModel,
@@ -120,7 +120,7 @@ export class EnergyResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async updateLockedTokensEnergy(
         @Args('inputToken', LockedEnergyTokensValidationPipe)
@@ -137,7 +137,7 @@ export class EnergyResolver {
         );
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async mergeTokensEnergy(
         @Args(
@@ -151,7 +151,7 @@ export class EnergyResolver {
         return this.energyTransaction.mergeTokens(user.address, inputTokens);
     }
 
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => TransactionModel)
     async migrateOldTokens(
         @Args('tokens', { type: () => [InputTokenModel] })
@@ -161,7 +161,7 @@ export class EnergyResolver {
         return this.energyTransaction.migrateOldTokens(user.address, args);
     }
 
-    @UseGuards(JwtOrNativeAdminGuard)
+    @UseGuards(NativeAdminGuard)
     @Query(() => TransactionModel)
     async addLockOptions(
         @Args('lockOptions', { type: () => [Int] }) lockOptions: number[],
@@ -176,7 +176,7 @@ export class EnergyResolver {
     }
 
     // Get energy amount for authenticated user
-    @UseGuards(JwtOrNativeAuthGuard)
+    @UseGuards(NativeAuthGuard)
     @Query(() => String)
     async userEnergyAmount(@AuthUser() user: UserAuthResult): Promise<string> {
         return this.energyAbi.energyAmountForUser(user.address);
