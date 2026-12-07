@@ -5,7 +5,6 @@ import { AnalyticsComputeService } from 'src/modules/analytics/services/analytic
 import { delay } from '../../helpers/helpers';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import { PUB_SUB } from '../redis.pubSub.module';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { AnalyticsSetterService } from 'src/modules/analytics/services/analytics.setter.service';
 import { RouterAbiService } from 'src/modules/router/services/router.abi.service';
 import { Lock } from '@multiversx/sdk-nestjs-common';
@@ -25,7 +24,6 @@ export class AnalyticsCacheWarmerService {
     constructor(
         private readonly analyticsCompute: AnalyticsComputeService,
         private readonly analyticsSetter: AnalyticsSetterService,
-        private readonly apiConfig: ApiConfigService,
         private readonly routerAbi: RouterAbiService,
         private readonly globalRewardsService: GlobalRewardsService,
         private readonly analyticsPairSetter: AnalyticsPairSetterService,
@@ -99,10 +97,6 @@ export class AnalyticsCacheWarmerService {
 
     @Cron(CronExpression.EVERY_5_MINUTES)
     async cacheBurnedTokens(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const feeBurned = await this.analyticsCompute.computeTokenBurned(
             constantsConfig.MEX_TOKEN_ID,
             BURNED_TOKENS_TIME_WINDOW,

@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { delay } from 'src/helpers/helpers';
 import { AnalyticsHistoricSetterService } from 'src/modules/analytics/services/analytics.historic.setter.service';
 import { TokenService } from 'src/modules/tokens/services/token.service';
@@ -26,7 +25,6 @@ export class AnalyticsHistoricCacheWarmerService {
         private readonly routerAbi: RouterAbiService,
         private readonly pairCompute: PairComputeService,
         private readonly analyticsHistoricSetter: AnalyticsHistoricSetterService,
-        private readonly apiConfig: ApiConfigService,
         @Inject(PUB_SUB) private pubSub: RedisPubSub,
         @Inject(WINSTON_MODULE_PROVIDER) protected readonly logger: Logger,
     ) {}
@@ -34,10 +32,6 @@ export class AnalyticsHistoricCacheWarmerService {
     @Cron(CronExpression.EVERY_5_MINUTES)
     @Lock({ name: 'updateHistoricTokensData', verbose: true })
     async updateHistoricTokensData(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const tokens = await this.tokenService.getUniqueTokenIDs(false);
         this.logger.info('Start refresh tokens analytics');
         const profiler = new PerformanceProfiler();
@@ -119,10 +113,6 @@ export class AnalyticsHistoricCacheWarmerService {
     @Cron(CronExpression.EVERY_10_MINUTES)
     @Lock({ name: 'updateHistoricPairsData', verbose: true })
     async updateHistoricPairsData(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const pairsAddresses = await this.routerAbi.pairsAddress();
         this.logger.info('Start refresh pairs analytics');
         const profiler = new PerformanceProfiler();

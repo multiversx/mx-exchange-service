@@ -18,7 +18,6 @@ import {
 import { farmVersion } from 'src/utils/farm.utils';
 import { FarmVersion } from 'src/modules/farm/models/farm.model';
 import { AnalyticsWriteService } from '../analytics/services/analytics.write.service';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { IngestRecord } from '../analytics/entities/ingest.record';
 import { SWAP_IDENTIFIER } from 'src/modules/rabbitmq/handlers/pair.swap.handler.service';
 import { ElasticSearchEventsService } from '../elastic-search/services/es.events.service';
@@ -37,7 +36,6 @@ export class EventsProcessorService {
         private readonly apiService: MXApiService,
         private readonly elasticEventsService: ElasticSearchEventsService,
         private readonly analyticsWrite: AnalyticsWriteService,
-        private readonly apiConfig: ApiConfigService,
         @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
     ) {}
 
@@ -329,10 +327,6 @@ export class EventsProcessorService {
     }
 
     private async pushRecords(Records: IngestRecord[]): Promise<number> {
-        if (!this.apiConfig.isAWSTimestreamWrite()) {
-            return 0;
-        }
-
         try {
             await this.analyticsWrite.multiRecordsIngest(Records);
             return Records.length;

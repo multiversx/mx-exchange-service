@@ -272,24 +272,6 @@ export class ApiConfigService {
         return apiKey;
     }
 
-    isAWSTimestreamRead(): boolean {
-        const readFlag = this.configService.get<string>('AWS_TIMESTREAM_READ');
-        if (!readFlag) {
-            throw new Error('No AWS Timestream read flag present');
-        }
-        return readFlag === 'true';
-    }
-
-    isAWSTimestreamWrite(): boolean {
-        const writeFlag = this.configService.get<string>(
-            'AWS_TIMESTREAM_WRITE',
-        );
-        if (!writeFlag) {
-            throw new Error('No AWS Timestream write flag present');
-        }
-        return writeFlag === 'true';
-    }
-
     getNativeAuthMaxExpirySeconds(): number {
         const maxExpiry = this.configService.get<string>(
             'NATIVE_AUTH_MAX_EXPIRY_SECONDS',
