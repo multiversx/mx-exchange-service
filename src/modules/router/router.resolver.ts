@@ -32,7 +32,7 @@ import ConnectionArgs, {
     getPagingParameters,
 } from '../common/filters/connection.args';
 import PageResponse from '../common/page.response';
-import { AnalyticsAWSGetterService } from '../analytics/services/analytics.aws.getter.service';
+import { AnalyticsHistoricGetterService } from '../analytics/services/analytics.historic.getter.service';
 import BigNumber from 'bignumber.js';
 import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 import {
@@ -48,7 +48,7 @@ export class RouterResolver {
         private readonly routerCompute: RouterComputeService,
         private readonly routerTransaction: RouterTransactionService,
         private readonly remoteConfigGetterService: RemoteConfigGetterService,
-        private readonly analyticsAWSGetter: AnalyticsAWSGetterService,
+        private readonly analyticsHistoricGetter: AnalyticsHistoricGetterService,
     ) {}
 
     @Query(() => FactoryModel)
@@ -90,7 +90,7 @@ export class RouterResolver {
 
     @ResolveField()
     async totalVolumeUSD24h() {
-        const volumesUSD = await this.analyticsAWSGetter.getValues24hSum(
+        const volumesUSD = await this.analyticsHistoricGetter.getValues24hSum(
             'factory',
             'volumeUSD',
         );

@@ -103,44 +103,44 @@ export class PairCacheWarmerService {
                     metric: 'firstTokenVolume',
                     time,
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const secondTokenVolume24h =
                 await this.analyticsQuery.getAggregatedValue({
                     series: pairAddress,
                     metric: 'secondTokenVolume',
                     time,
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD24h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'volumeUSD',
                 time,
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD48h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'volumeUSD',
                 time: '48h',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSD24h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'feesUSD',
                 time,
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSD48h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'feesUSD',
                 time: '48h',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const allPrevious24hLockedValueUSD =
                 await this.analyticsQuery.getValues24h({
                     series: pairAddress,
                     metric: 'lockedValueUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
 
             const previous24hVolumeUSD = new BigNumber(volumeUSD48h)
                 .minus(volumeUSD24h)

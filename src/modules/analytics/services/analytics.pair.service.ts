@@ -5,7 +5,7 @@ import {
     HistoricDataModel,
     PairDayDataModel,
 } from '../models/analytics.model';
-import { AnalyticsAWSGetterService } from './analytics.aws.getter.service';
+import { AnalyticsHistoricGetterService } from './analytics.historic.getter.service';
 import { PairAbiService } from 'src/modules/pair/services/pair.abi.service';
 import { RouterAbiService } from 'src/modules/router/services/router.abi.service';
 import { AnalyticsQueryService } from 'src/services/analytics/services/analytics.query.service';
@@ -17,14 +17,14 @@ export class AnalyticsPairService {
     constructor(
         private readonly pairAbi: PairAbiService,
         private readonly routerAbi: RouterAbiService,
-        private readonly analyticsAWSGetter: AnalyticsAWSGetterService,
+        private readonly analyticsHistoricGetter: AnalyticsHistoricGetterService,
         private readonly analyticsQueryService: AnalyticsQueryService,
     ) {}
 
     async getClosingLockedValueUSD(
         pairAddress: string,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getLatestCompleteValues(
+        return this.analyticsHistoricGetter.getLatestCompleteValues(
             pairAddress,
             'lockedValueUSD',
         );
@@ -33,21 +33,21 @@ export class AnalyticsPairService {
     async getDailyVolumesUSD(
         pairAddress: string,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getSumCompleteValues(
+        return this.analyticsHistoricGetter.getSumCompleteValues(
             pairAddress,
             'volumeUSD',
         );
     }
 
     async getDailyFeesUSD(pairAddress: string): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getSumCompleteValues(
+        return this.analyticsHistoricGetter.getSumCompleteValues(
             pairAddress,
             'feesUSD',
         );
     }
 
     async getClosingPriceUSD(tokenID: string): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getLatestCompleteValues(
+        return this.analyticsHistoricGetter.getLatestCompleteValues(
             tokenID,
             'priceUSD',
         );

@@ -16,8 +16,7 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         metric: any;
         time: any;
     }): Promise<string> {
-        const service = await this.getService();
-        return await service.getAggregatedValue(args);
+        return await this.timescaleDBQuery.getAggregatedValue(args);
     }
 
     async getLatestCompleteValues(args: {
@@ -26,16 +25,14 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         time?: any;
         start?: any;
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getLatestCompleteValues(args);
+        return await this.timescaleDBQuery.getLatestCompleteValues(args);
     }
 
     async getSumCompleteValues(args: {
         series: any;
         metric: any;
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getSumCompleteValues(args);
+        return await this.timescaleDBQuery.getSumCompleteValues(args);
     }
 
     async getValues24h(args: {
@@ -43,16 +40,14 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         metric: any;
         time?: string;
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getValues24h(args);
+        return await this.timescaleDBQuery.getValues24h(args);
     }
 
     async getValues24hSum(args: {
         series: any;
         metric: any;
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getValues24hSum(args);
+        return await this.timescaleDBQuery.getValues24hSum(args);
     }
 
     async getHourlySumValues(args: {
@@ -61,8 +56,7 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         time?: any;
         start?: any;
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getHourlySumValues(args);
+        return await this.timescaleDBQuery.getHourlySumValues(args);
     }
 
     async getPDCloseValues({
@@ -72,8 +66,7 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         startDate,
         endDate,
     }): Promise<HistoricDataModel[]> {
-        const service = await this.getService();
-        return await service.getPDCloseValues({
+        return await this.timescaleDBQuery.getPDCloseValues({
             series,
             metric,
             timeBucket,
@@ -87,8 +80,7 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         start,
         end,
     }): Promise<CandleDataModel[]> {
-        const service = await this.getService();
-        return await service.getTokenMiniChartPriceCandles({
+        return await this.timescaleDBQuery.getTokenMiniChartPriceCandles({
             series,
             start,
             end,
@@ -102,8 +94,7 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
         start,
         end,
     }): Promise<OhlcvDataModel[]> {
-        const service = await this.getService();
-        return await service.getCandles({
+        return await this.timescaleDBQuery.getCandles({
             series,
             metric,
             resolution,
@@ -113,11 +104,6 @@ export class AnalyticsQueryService implements AnalyticsQueryInterface {
     }
 
     async getStartDate(series: string): Promise<string | undefined> {
-        const service = await this.getService();
-        return await service.getStartDate(series);
-    }
-
-    private async getService(): Promise<AnalyticsQueryInterface> {
-        return this.timescaleDBQuery;
+        return await this.timescaleDBQuery.getStartDate(series);
     }
 }

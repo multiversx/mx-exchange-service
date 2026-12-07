@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { constantsConfig } from 'src/config';
 import { AnalyticsComputeService } from 'src/modules/analytics/services/analytics.compute.service';
-import { awsOneYear, delay } from '../../helpers/helpers';
+import { delay } from '../../helpers/helpers';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import { PUB_SUB } from '../redis.pubSub.module';
 import { ApiConfigService } from 'src/helpers/api.config.service';
@@ -14,6 +14,9 @@ import { AnalyticsPairSetterService } from 'src/modules/analytics/services/analy
 import { alignTimestampTo4HourInterval } from 'src/utils/analytics.utils';
 import { AnalyticsQueryService } from '../analytics/services/analytics.query.service';
 import moment from 'moment';
+
+// Part of public cache keys; keep the value unchanged
+const BURNED_TOKENS_TIME_WINDOW = '365d';
 
 @Injectable()
 export class AnalyticsCacheWarmerService {
@@ -102,25 +105,25 @@ export class AnalyticsCacheWarmerService {
 
         const feeBurned = await this.analyticsCompute.computeTokenBurned(
             constantsConfig.MEX_TOKEN_ID,
-            awsOneYear(),
+            BURNED_TOKENS_TIME_WINDOW,
             'feeBurned',
         );
-        delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+        delay(constantsConfig.ANALYTICS_QUERY_DELAY);
         const penaltyBurned = await this.analyticsCompute.computeTokenBurned(
             constantsConfig.MEX_TOKEN_ID,
-            awsOneYear(),
+            BURNED_TOKENS_TIME_WINDOW,
             'penaltyBurned',
         );
-        delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+        delay(constantsConfig.ANALYTICS_QUERY_DELAY);
         const cachedKeys = await Promise.all([
             this.analyticsSetter.feeTokenBurned(
                 constantsConfig.MEX_TOKEN_ID,
-                awsOneYear(),
+                BURNED_TOKENS_TIME_WINDOW,
                 feeBurned,
             ),
             this.analyticsSetter.penaltyTokenBurned(
                 constantsConfig.MEX_TOKEN_ID,
-                awsOneYear(),
+                BURNED_TOKENS_TIME_WINDOW,
                 penaltyBurned,
             ),
         ]);

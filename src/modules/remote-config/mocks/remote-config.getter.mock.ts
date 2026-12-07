@@ -18,10 +18,6 @@ export class RemoteConfigGetterServiceMock {
         return [Address.Zero().toBech32(), Address.Zero().toBech32()];
     }
 
-    async getAnalyticsAWSTimestreamWriteFlagValue(): Promise<boolean> {
-        return true;
-    }
-
     async getAnalyticsDataApiWriteFlagValue(): Promise<boolean> {
         return false;
     }

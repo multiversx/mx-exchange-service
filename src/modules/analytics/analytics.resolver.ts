@@ -9,7 +9,7 @@ import {
     PriceCandlesQueryArgs,
     TokenMiniChartPriceCandlesQueryArgs,
 } from './models/query.args';
-import { AnalyticsAWSGetterService } from './services/analytics.aws.getter.service';
+import { AnalyticsHistoricGetterService } from './services/analytics.historic.getter.service';
 import { AnalyticsComputeService } from './services/analytics.compute.service';
 import { PairComputeService } from '../pair/services/pair.compute.service';
 import { TokenService } from '../tokens/services/token.service';
@@ -29,7 +29,7 @@ export class AnalyticsResolver {
         private readonly pairCompute: PairComputeService,
         private readonly analyticsCompute: AnalyticsComputeService,
         private readonly analyticsPairService: AnalyticsPairService,
-        private readonly analyticsAWSGetter: AnalyticsAWSGetterService,
+        private readonly analyticsHistoricGetter: AnalyticsHistoricGetterService,
     ) {}
 
     @Query(() => String)
@@ -96,7 +96,7 @@ export class AnalyticsResolver {
     async latestCompleteValues(
         @Args() args: AnalyticsQueryArgs,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getLatestCompleteValues(
+        return this.analyticsHistoricGetter.getLatestCompleteValues(
             args.series,
             args.metric,
             args.start,
@@ -115,7 +115,7 @@ export class AnalyticsResolver {
     async sumCompleteValues(
         @Args() args: AnalyticsQueryArgs,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getSumCompleteValues(
+        return this.analyticsHistoricGetter.getSumCompleteValues(
             args.series,
             args.metric,
             args.start,
@@ -134,7 +134,10 @@ export class AnalyticsResolver {
     async values24h(
         @Args() args: AnalyticsQueryArgs,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getValues24h(args.series, args.metric);
+        return this.analyticsHistoricGetter.getValues24h(
+            args.series,
+            args.metric,
+        );
     }
 
     @Query(() => [HistoricDataModel])
@@ -148,7 +151,7 @@ export class AnalyticsResolver {
     async values24hSum(
         @Args() args: AnalyticsQueryArgs,
     ): Promise<HistoricDataModel[]> {
-        return this.analyticsAWSGetter.getValues24hSum(
+        return this.analyticsHistoricGetter.getValues24hSum(
             args.series,
             args.metric,
         );

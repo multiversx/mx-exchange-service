@@ -6,7 +6,6 @@ export class MetricsCollector {
     private static queryDurationHistogram: Histogram<string>;
     private static queryCpuHistogram: Histogram<string>;
     private static queryComplexityHistogram: Histogram<string>;
-    private static awsQueryDurationHistogram: Histogram<string>;
     private static dataApiQueryDurationHistogram: Histogram<string>;
     private static vmQueryDurationHistogram: Histogram<string>;
     private static gasDifferenceHistogram: Histogram<string>;
@@ -53,15 +52,6 @@ export class MetricsCollector {
                 name: 'query_complexity',
                 help: 'The estimated complexity of a query',
                 labelNames: ['query', 'origin'],
-                buckets: [],
-            });
-        }
-
-        if (!MetricsCollector.awsQueryDurationHistogram) {
-            MetricsCollector.awsQueryDurationHistogram = new Histogram({
-                name: 'aws_query',
-                help: 'AWS Timestream Queries',
-                labelNames: ['query'],
                 buckets: [],
             });
         }
@@ -212,13 +202,6 @@ export class MetricsCollector {
                 .observe(duration);
         }
         MetricsCollector.baseMetrics.setExternalCall(system, duration);
-    }
-
-    static setAWSQueryDuration(queryName: string, duration: number) {
-        MetricsCollector.ensureIsInitialized();
-        MetricsCollector.awsQueryDurationHistogram
-            .labels(queryName)
-            .observe(duration);
     }
 
     static setDataApiQueryDuration(queryName: string, duration: number) {

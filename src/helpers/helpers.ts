@@ -53,10 +53,6 @@ export function ruleOfThree(
     return part.multipliedBy(value).dividedBy(total).integerValue();
 }
 
-export function awsOneYear(): string {
-    return '365d';
-}
-
 export function delay(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }

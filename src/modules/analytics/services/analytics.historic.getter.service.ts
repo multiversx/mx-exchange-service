@@ -7,7 +7,7 @@ import { ErrorLoggerAsync } from '@multiversx/sdk-nestjs-common';
 import { parseCachedNullOrUndefined } from 'src/utils/cache.utils';
 
 @Injectable()
-export class AnalyticsAWSGetterService {
+export class AnalyticsHistoricGetterService {
     constructor(private readonly cachingService: CacheService) {}
 
     private async getCachedData<T>(cacheKey: string): Promise<T> {

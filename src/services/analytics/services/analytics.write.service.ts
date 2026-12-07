@@ -8,18 +8,10 @@ export class AnalyticsWriteService implements AnalyticsWriteInterface {
     constructor(private readonly timescaleDBWrite: TimescaleDBWriteService) {}
 
     public async ingest({ data, Time }): Promise<void> {
-        const promises = [];
-
-        promises.push(this.timescaleDBWrite.ingest({ data, Time }));
-
-        await Promise.all(promises);
+        await this.timescaleDBWrite.ingest({ data, Time });
     }
 
     public async multiRecordsIngest(Records: IngestRecord[]): Promise<void> {
-        const promises = [];
-
-        promises.push(this.timescaleDBWrite.multiRecordsIngest(Records));
-
-        await Promise.all(promises);
+        await this.timescaleDBWrite.multiRecordsIngest(Records);
     }
 }

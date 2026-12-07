@@ -4,14 +4,14 @@ import { MXCommunicationModule } from 'src/services/multiversx-communication/mx.
 import { PairModule } from '../pair/pair.module';
 import { RouterModule } from '../router/router.module';
 import { AnalyticsResolver } from './analytics.resolver';
-import { AnalyticsAWSGetterService } from './services/analytics.aws.getter.service';
+import { AnalyticsHistoricGetterService } from './services/analytics.historic.getter.service';
 import { AnalyticsComputeService } from './services/analytics.compute.service';
 import { ProxyModule } from '../proxy/proxy.module';
 import { LockedAssetModule } from '../locked-asset-factory/locked-asset.module';
 import { AnalyticsPairService } from './services/analytics.pair.service';
 import { PairDayDataResolver } from './analytics.pair.resolver';
 import { TokenModule } from '../tokens/token.module';
-import { AnalyticsAWSSetterService } from './services/analytics.aws.setter.service';
+import { AnalyticsHistoricSetterService } from './services/analytics.historic.setter.service';
 import { FarmModule } from '../farm/farm.module';
 import { EnergyModule } from '../energy/energy.module';
 import { StakingModule } from '../staking/staking.module';
@@ -53,8 +53,8 @@ import { StateDataLoaderModule } from '../state/state.dataloader.module';
     ],
     providers: [
         AnalyticsResolver,
-        AnalyticsAWSGetterService,
-        AnalyticsAWSSetterService,
+        AnalyticsHistoricGetterService,
+        AnalyticsHistoricSetterService,
         AnalyticsComputeService,
         AnalyticsSetterService,
         AnalyticsPairService,
@@ -64,8 +64,8 @@ import { StateDataLoaderModule } from '../state/state.dataloader.module';
         AnalyticsPairSetterService,
     ],
     exports: [
-        AnalyticsAWSGetterService,
-        AnalyticsAWSSetterService,
+        AnalyticsHistoricGetterService,
+        AnalyticsHistoricSetterService,
         AnalyticsComputeService,
         AnalyticsSetterService,
         GlobalRewardsService,
