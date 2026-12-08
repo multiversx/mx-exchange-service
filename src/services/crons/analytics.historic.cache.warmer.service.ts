@@ -2,9 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { delay } from 'src/helpers/helpers';
-import { AnalyticsAWSSetterService } from 'src/modules/analytics/services/analytics.aws.setter.service';
+import { AnalyticsHistoricSetterService } from 'src/modules/analytics/services/analytics.historic.setter.service';
 import { TokenService } from 'src/modules/tokens/services/token.service';
 import { PerformanceProfiler } from 'src/utils/performance.profiler';
 import { Logger } from 'winston';
@@ -19,14 +18,13 @@ import { PairComputeService } from 'src/modules/pair/services/pair.compute.servi
 import moment from 'moment';
 
 @Injectable()
-export class AWSQueryCacheWarmerService {
+export class AnalyticsHistoricCacheWarmerService {
     constructor(
         private readonly analyticsQuery: AnalyticsQueryService,
         private readonly tokenService: TokenService,
         private readonly routerAbi: RouterAbiService,
         private readonly pairCompute: PairComputeService,
-        private readonly analyticsAWSSetter: AnalyticsAWSSetterService,
-        private readonly apiConfig: ApiConfigService,
+        private readonly analyticsHistoricSetter: AnalyticsHistoricSetterService,
         @Inject(PUB_SUB) private pubSub: RedisPubSub,
         @Inject(WINSTON_MODULE_PROVIDER) protected readonly logger: Logger,
     ) {}
@@ -34,10 +32,6 @@ export class AWSQueryCacheWarmerService {
     @Cron(CronExpression.EVERY_5_MINUTES)
     @Lock({ name: 'updateHistoricTokensData', verbose: true })
     async updateHistoricTokensData(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const tokens = await this.tokenService.getUniqueTokenIDs(false);
         this.logger.info('Start refresh tokens analytics');
         const profiler = new PerformanceProfiler();
@@ -46,63 +40,63 @@ export class AWSQueryCacheWarmerService {
                 series: tokenID,
                 metric: 'priceUSD',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const priceUSDCompleteValues =
                 await this.analyticsQuery.getLatestCompleteValues({
                     series: tokenID,
                     metric: 'priceUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const lockedValueUSD24h = await this.analyticsQuery.getValues24h({
                 series: tokenID,
                 metric: 'lockedValueUSD',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const lockedValueUSDCompleteValues =
                 await this.analyticsQuery.getLatestCompleteValues({
                     series: tokenID,
                     metric: 'lockedValueUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD24hSum = await this.analyticsQuery.getValues24hSum({
                 series: tokenID,
                 metric: 'volumeUSD',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSDCompleteValuesSum =
                 await this.analyticsQuery.getSumCompleteValues({
                     series: tokenID,
                     metric: 'volumeUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
 
             const cachedKeys = await Promise.all([
-                this.analyticsAWSSetter.setValues24h(
+                this.analyticsHistoricSetter.setValues24h(
                     tokenID,
                     'priceUSD',
                     priceUSD24h,
                 ),
-                this.analyticsAWSSetter.setLatestCompleteValues(
+                this.analyticsHistoricSetter.setLatestCompleteValues(
                     tokenID,
                     'priceUSD',
                     priceUSDCompleteValues,
                 ),
-                this.analyticsAWSSetter.setValues24h(
+                this.analyticsHistoricSetter.setValues24h(
                     tokenID,
                     'lockedValueUSD',
                     lockedValueUSD24h,
                 ),
-                this.analyticsAWSSetter.setLatestCompleteValues(
+                this.analyticsHistoricSetter.setLatestCompleteValues(
                     tokenID,
                     'lockedValueUSD',
                     lockedValueUSDCompleteValues,
                 ),
-                this.analyticsAWSSetter.setValues24hSum(
+                this.analyticsHistoricSetter.setValues24hSum(
                     tokenID,
                     'volumeUSD',
                     volumeUSD24hSum,
                 ),
-                this.analyticsAWSSetter.setSumCompleteValues(
+                this.analyticsHistoricSetter.setSumCompleteValues(
                     tokenID,
                     'volumeUSD',
                     volumeUSDCompleteValuesSum,
@@ -119,10 +113,6 @@ export class AWSQueryCacheWarmerService {
     @Cron(CronExpression.EVERY_10_MINUTES)
     @Lock({ name: 'updateHistoricPairsData', verbose: true })
     async updateHistoricPairsData(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const pairsAddresses = await this.routerAbi.pairsAddress();
         this.logger.info('Start refresh pairs analytics');
         const profiler = new PerformanceProfiler();
@@ -158,17 +148,17 @@ export class AWSQueryCacheWarmerService {
                 );
             }
 
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const firstTokenPrice24h = await this.analyticsQuery.getValues24h({
                 series: pairAddress,
                 metric: 'firstTokenPrice',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const secondTokenPrice24h = await this.analyticsQuery.getValues24h({
                 series: pairAddress,
                 metric: 'secondTokenPrice',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const lockedValueUSDCompleteValues =
                 await this.analyticsQuery.getLatestCompleteValues({
                     series: pairAddress,
@@ -185,89 +175,89 @@ export class AWSQueryCacheWarmerService {
                 );
             }
 
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSD = await this.analyticsQuery.getValues24hSum({
                 series: pairAddress,
                 metric: 'feesUSD',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD24hSum = await this.analyticsQuery.getValues24hSum({
                 series: pairAddress,
                 metric: 'volumeUSD',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSDCompleteValuesSum =
                 await this.analyticsQuery.getSumCompleteValues({
                     series: pairAddress,
                     metric: 'volumeUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSDCompleteValuesSum =
                 await this.analyticsQuery.getSumCompleteValues({
                     series: pairAddress,
                     metric: 'feesUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const firstTokenPriceCompleteValues =
                 await this.analyticsQuery.getLatestCompleteValues({
                     series: pairAddress,
                     metric: 'firstTokenPrice',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const secondTokenPriceCompleteValues =
                 await this.analyticsQuery.getLatestCompleteValues({
                     series: pairAddress,
                     metric: 'secondTokenPrice',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
 
             const cachedKeys = await Promise.all([
-                this.analyticsAWSSetter.setValues24h(
+                this.analyticsHistoricSetter.setValues24h(
                     pairAddress,
                     'lockedValueUSD',
                     lockedValueUSD24h,
                 ),
-                this.analyticsAWSSetter.setLatestCompleteValues(
+                this.analyticsHistoricSetter.setLatestCompleteValues(
                     pairAddress,
                     'lockedValueUSD',
                     lockedValueUSDCompleteValues,
                 ),
-                this.analyticsAWSSetter.setValues24hSum(
+                this.analyticsHistoricSetter.setValues24hSum(
                     pairAddress,
                     'feesUSD',
                     feesUSD,
                 ),
-                this.analyticsAWSSetter.setValues24hSum(
+                this.analyticsHistoricSetter.setValues24hSum(
                     pairAddress,
                     'volumeUSD',
                     volumeUSD24hSum,
                 ),
-                this.analyticsAWSSetter.setSumCompleteValues(
+                this.analyticsHistoricSetter.setSumCompleteValues(
                     pairAddress,
                     'volumeUSD',
                     volumeUSDCompleteValuesSum,
                 ),
-                this.analyticsAWSSetter.setSumCompleteValues(
+                this.analyticsHistoricSetter.setSumCompleteValues(
                     pairAddress,
                     'feesUSD',
                     feesUSDCompleteValuesSum,
                 ),
-                this.analyticsAWSSetter.setValues24h(
+                this.analyticsHistoricSetter.setValues24h(
                     pairAddress,
                     'firstTokenPrice',
                     firstTokenPrice24h,
                 ),
-                this.analyticsAWSSetter.setValues24h(
+                this.analyticsHistoricSetter.setValues24h(
                     pairAddress,
                     'secondTokenPrice',
                     secondTokenPrice24h,
                 ),
-                this.analyticsAWSSetter.setLatestCompleteValues(
+                this.analyticsHistoricSetter.setLatestCompleteValues(
                     pairAddress,
                     'firstTokenPrice',
                     firstTokenPriceCompleteValues,
                 ),
-                this.analyticsAWSSetter.setLatestCompleteValues(
+                this.analyticsHistoricSetter.setLatestCompleteValues(
                     pairAddress,
                     'secondTokenPrice',
                     secondTokenPriceCompleteValues,
@@ -281,7 +271,7 @@ export class AWSQueryCacheWarmerService {
                 series: 'erd1%',
                 metric: 'volumeUSD',
             });
-        await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+        await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
         const allPairsVolumeUSD24hSum =
             await this.analyticsQuery.getValues24hSum({
                 series: 'erd1%',
@@ -331,22 +321,22 @@ export class AWSQueryCacheWarmerService {
             });
 
         const factoryKeys = await Promise.all([
-            this.analyticsAWSSetter.setSumCompleteValues(
+            this.analyticsHistoricSetter.setSumCompleteValues(
                 'factory',
                 'volumeUSD',
                 allPairsVolumeUSDCompleteValuesSum,
             ),
-            this.analyticsAWSSetter.setValues24hSum(
+            this.analyticsHistoricSetter.setValues24hSum(
                 'factory',
                 'volumeUSD',
                 allPairsVolumeUSD24hSum,
             ),
-            this.analyticsAWSSetter.setLatestCompleteValues(
+            this.analyticsHistoricSetter.setLatestCompleteValues(
                 'factory',
                 'totalLockedValueUSD',
                 totalLockedValueUSD,
             ),
-            this.analyticsAWSSetter.setValues24h(
+            this.analyticsHistoricSetter.setValues24h(
                 'factory',
                 'totalLockedValueUSD',
                 totalLockedValueUSD24h,

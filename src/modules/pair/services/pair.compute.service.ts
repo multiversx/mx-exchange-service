@@ -9,7 +9,6 @@ import { ErrorLoggerAsync } from '@multiversx/sdk-nestjs-common';
 import { GetOrSetCache } from 'src/helpers/decorators/caching.decorator';
 import { CacheTtlInfo } from 'src/services/caching/cache.ttl.info';
 import { AnalyticsQueryService } from 'src/services/analytics/services/analytics.query.service';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { IPairComputeService } from '../interfaces';
 import { computeValueUSD, denominateAmount } from 'src/utils/token.converters';
 import { farmsAddresses, farmType } from 'src/utils/farm.utils';
@@ -39,7 +38,6 @@ export class PairComputeService implements IPairComputeService {
         private readonly tokenCompute: TokenComputeService,
         private readonly dataApi: MXDataApiService,
         private readonly analyticsQuery: AnalyticsQueryService,
-        private readonly apiConfig: ApiConfigService,
         private readonly farmAbi: FarmAbiServiceV2,
         private readonly remoteConfigGetterService: RemoteConfigGetterService,
         private readonly stakingProxyAbiService: StakingProxyAbiService,
@@ -468,9 +466,6 @@ export class PairComputeService implements IPairComputeService {
         pairAddress: string,
         time: string,
     ): Promise<string> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return '0';
-        }
         return this.analyticsQuery.getAggregatedValue({
             series: pairAddress,
             metric: 'firstTokenVolume',
@@ -504,9 +499,6 @@ export class PairComputeService implements IPairComputeService {
         pairAddress: string,
         time: string,
     ): Promise<string> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return '0';
-        }
         return this.analyticsQuery.getAggregatedValue({
             series: pairAddress,
             metric: 'secondTokenVolume',
@@ -537,9 +529,6 @@ export class PairComputeService implements IPairComputeService {
     }
 
     async computeVolumeUSD(pairAddress: string, time: string): Promise<string> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return '0';
-        }
         return this.analyticsQuery.getAggregatedValue({
             series: pairAddress,
             metric: 'volumeUSD',
@@ -590,10 +579,6 @@ export class PairComputeService implements IPairComputeService {
     }
 
     async computeFeesUSD(pairAddress: string, time: string): Promise<string> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return '0';
-        }
-
         return this.analyticsQuery.getAggregatedValue({
             series: pairAddress,
             metric: 'feesUSD',

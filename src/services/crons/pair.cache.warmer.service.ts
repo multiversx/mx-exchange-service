@@ -7,7 +7,6 @@ import { PUB_SUB } from '../redis.pubSub.module';
 import { PairSetterService } from 'src/modules/pair/services/pair.setter.service';
 import { delay } from 'src/helpers/helpers';
 import { AnalyticsQueryService } from '../analytics/services/analytics.query.service';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { RouterAbiService } from 'src/modules/router/services/router.abi.service';
 import BigNumber from 'bignumber.js';
@@ -30,7 +29,6 @@ export class PairCacheWarmerService {
         private readonly analyticsQuery: AnalyticsQueryService,
         private readonly tokenService: TokenService,
         private readonly tokenSetter: TokenSetterService,
-        private readonly apiConfig: ApiConfigService,
         @Inject(PUB_SUB) private pubSub: RedisPubSub,
         @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
     ) {}
@@ -85,10 +83,6 @@ export class PairCacheWarmerService {
     @Cron(CronExpression.EVERY_5_MINUTES)
     @Lock({ name: 'cachePairsAnalytics', verbose: true })
     async cachePairsAnalytics(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         this.logger.info('Start refresh cached pairs analytics', {
             context: 'CachePairs',
         });
@@ -103,44 +97,44 @@ export class PairCacheWarmerService {
                     metric: 'firstTokenVolume',
                     time,
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const secondTokenVolume24h =
                 await this.analyticsQuery.getAggregatedValue({
                     series: pairAddress,
                     metric: 'secondTokenVolume',
                     time,
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD24h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'volumeUSD',
                 time,
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const volumeUSD48h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'volumeUSD',
                 time: '48h',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSD24h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'feesUSD',
                 time,
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const feesUSD48h = await this.analyticsQuery.getAggregatedValue({
                 series: pairAddress,
                 metric: 'feesUSD',
                 time: '48h',
             });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
             const allPrevious24hLockedValueUSD =
                 await this.analyticsQuery.getValues24h({
                     series: pairAddress,
                     metric: 'lockedValueUSD',
                 });
-            await delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+            await delay(constantsConfig.ANALYTICS_QUERY_DELAY);
 
             const previous24hVolumeUSD = new BigNumber(volumeUSD48h)
                 .minus(volumeUSD24h)

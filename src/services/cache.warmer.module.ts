@@ -25,7 +25,7 @@ import { PriceDiscoveryModule } from 'src/modules/price-discovery/price.discover
 import { RemoteConfigModule } from 'src/modules/remote-config/remote-config.module';
 import { RouterModule } from 'src/modules/router/router.module';
 import { TokenModule } from 'src/modules/tokens/token.module';
-import { AWSQueryCacheWarmerService } from './crons/aws.query.cache.warmer.service';
+import { AnalyticsHistoricCacheWarmerService } from './crons/analytics.historic.cache.warmer.service';
 import { FarmModuleV1_2 } from 'src/modules/farm/v1.2/farm.v1.2.module';
 import { FarmModuleV1_3 } from 'src/modules/farm/v1.3/farm.v1.3.module';
 import { FarmModule } from 'src/modules/farm/farm.module';
@@ -97,7 +97,7 @@ import { StateCronModule } from 'src/modules/state/state.cron.module';
         MetabondingCacheWarmerService,
         ProxyCacheWarmerService,
         AnalyticsCacheWarmerService,
-        AWSQueryCacheWarmerService,
+        AnalyticsHistoricCacheWarmerService,
         PriceDiscoveryCacheWarmerService,
         GovernanceCacheWarmerService,
         TransactionProcessorService,

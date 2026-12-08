@@ -7,7 +7,7 @@ import { GenericSetterService } from 'src/services/generics/generic.setter.servi
 import { Constants } from '@multiversx/sdk-nestjs-common';
 
 @Injectable()
-export class AnalyticsAWSSetterService extends GenericSetterService {
+export class AnalyticsHistoricSetterService extends GenericSetterService {
     constructor(
         protected readonly cachingService: CacheService,
         @Inject(WINSTON_MODULE_PROVIDER) protected readonly logger: Logger,

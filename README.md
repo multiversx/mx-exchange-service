@@ -64,6 +64,7 @@ It depends on the following external systems:
     -   docs: [https://docs.multiversx.com/sdk-and-tools/rest-api/multiversx-api/](https://docs.multiversx.com/sdk-and-tools/rest-api/multiversx-api/)
         It uses on the following internal systems:
 -   redis: used to cache various data, for performance purposes
+-   timescaledb: used to store time based metrics such as prices, volumes, fees
 -   rabbitmq:
     -   fetching events from blockchain emitted events via notifier
 
@@ -77,7 +78,6 @@ A service instance can be started with the following behavior:
 It depends on the following optional external systems:
 
 -   events notifier rabbitmq: queue that pushes logs & events which are handled internally e.g. to store token prices
--   AWS Timestream: used to store time based metrics such as prices, volumes, fees
 
 It uses the following optional internal systems:
 

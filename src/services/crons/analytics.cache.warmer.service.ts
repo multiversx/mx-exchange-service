@@ -2,10 +2,9 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { constantsConfig } from 'src/config';
 import { AnalyticsComputeService } from 'src/modules/analytics/services/analytics.compute.service';
-import { awsOneYear, delay } from '../../helpers/helpers';
+import { delay } from '../../helpers/helpers';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import { PUB_SUB } from '../redis.pubSub.module';
-import { ApiConfigService } from 'src/helpers/api.config.service';
 import { AnalyticsSetterService } from 'src/modules/analytics/services/analytics.setter.service';
 import { RouterAbiService } from 'src/modules/router/services/router.abi.service';
 import { Lock } from '@multiversx/sdk-nestjs-common';
@@ -15,6 +14,9 @@ import { alignTimestampTo4HourInterval } from 'src/utils/analytics.utils';
 import { AnalyticsQueryService } from '../analytics/services/analytics.query.service';
 import moment from 'moment';
 
+// Part of public cache keys; keep the value unchanged
+const BURNED_TOKENS_TIME_WINDOW = '365d';
+
 @Injectable()
 export class AnalyticsCacheWarmerService {
     private readonly logger = new Logger(AnalyticsCacheWarmerService.name);
@@ -22,7 +24,6 @@ export class AnalyticsCacheWarmerService {
     constructor(
         private readonly analyticsCompute: AnalyticsComputeService,
         private readonly analyticsSetter: AnalyticsSetterService,
-        private readonly apiConfig: ApiConfigService,
         private readonly routerAbi: RouterAbiService,
         private readonly globalRewardsService: GlobalRewardsService,
         private readonly analyticsPairSetter: AnalyticsPairSetterService,
@@ -96,31 +97,27 @@ export class AnalyticsCacheWarmerService {
 
     @Cron(CronExpression.EVERY_5_MINUTES)
     async cacheBurnedTokens(): Promise<void> {
-        if (!this.apiConfig.isAWSTimestreamRead()) {
-            return;
-        }
-
         const feeBurned = await this.analyticsCompute.computeTokenBurned(
             constantsConfig.MEX_TOKEN_ID,
-            awsOneYear(),
+            BURNED_TOKENS_TIME_WINDOW,
             'feeBurned',
         );
-        delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+        delay(constantsConfig.ANALYTICS_QUERY_DELAY);
         const penaltyBurned = await this.analyticsCompute.computeTokenBurned(
             constantsConfig.MEX_TOKEN_ID,
-            awsOneYear(),
+            BURNED_TOKENS_TIME_WINDOW,
             'penaltyBurned',
         );
-        delay(constantsConfig.AWS_QUERY_CACHE_WARMER_DELAY);
+        delay(constantsConfig.ANALYTICS_QUERY_DELAY);
         const cachedKeys = await Promise.all([
             this.analyticsSetter.feeTokenBurned(
                 constantsConfig.MEX_TOKEN_ID,
-                awsOneYear(),
+                BURNED_TOKENS_TIME_WINDOW,
                 feeBurned,
             ),
             this.analyticsSetter.penaltyTokenBurned(
                 constantsConfig.MEX_TOKEN_ID,
-                awsOneYear(),
+                BURNED_TOKENS_TIME_WINDOW,
                 penaltyBurned,
             ),
         ]);
