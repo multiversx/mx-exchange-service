@@ -1,0 +1,37 @@
+name: Docker build
+
+on:
+    pull_request:
+        paths:
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'package.json'
+            - 'pnpm-lock.yaml'
+            - '.npmrc'
+            - 'nest-cli.json'
+            - 'tsconfig.json'
+            - 'tsconfig.build.json'
+            - '.github/workflows/docker-build.yml'
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Build image
+              run: docker build -t service:test .
+
+            - name: Check build output
+              run: |
+                  docker run --rm --entrypoint sh service:test -c '
+                    set -e
+                    test -f /app/dist/main.js
+                    test -f /app/dist/proto/dex_state.proto
+                    test -f /app/src/config/default.json
+                    test -f /app/src/config/mainnet.json
+                    test -f /app/src/abis/router.abi.json
+                    test -d /app/node_modules/@nestjs/core
+                    test ! -e /app/.env
+                  '
