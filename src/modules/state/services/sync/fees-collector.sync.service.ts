@@ -29,16 +29,7 @@ export class FeesCollectorSyncService {
 
         const address = scAddress.feesCollector;
 
-        const [
-            allTokens,
-            knownContracts,
-            lockedTokensPerEpoch,
-            lockedTokenId,
-            time,
-        ] = await Promise.all([
-            this.feesCollectorAbi.getAllTokensRaw(),
-            this.feesCollectorAbi.getKnownContractsRaw(),
-            this.feesCollectorAbi.getLockedTokensPerEpochRaw(),
+        const [lockedTokenId, time] = await Promise.all([
             this.energyAbi.lockedTokenID(),
             this.weeklyRewardsUtils.getWeekTimekeeping(address),
         ]);
@@ -46,9 +37,7 @@ export class FeesCollectorSyncService {
         const rewardsAndFees = await this.getRewardsAndFees(
             address,
             time,
-            allTokens,
             lockedTokenId,
-            lockedTokensPerEpoch,
         );
 
         const feesCollector = new FeesCollectorModel({
@@ -56,10 +45,7 @@ export class FeesCollectorSyncService {
             time,
             startWeek: time.currentWeek - constantsConfig.USER_MAX_CLAIM_WEEKS,
             endWeek: time.currentWeek,
-            allTokens,
-            knownContracts,
             lockedTokenId,
-            lockedTokensPerEpoch,
             ...rewardsAndFees,
         });
 
@@ -77,11 +63,16 @@ export class FeesCollectorSyncService {
     async getRewardsAndFees(
         address: string,
         time: WeekTimekeepingModel,
-        allTokens: string[],
         lockedTokenId: string,
-        lockedTokensPerEpoch: string,
     ): Promise<Partial<FeesCollectorModel>> {
-        const currentEpoch = await this.contextGetter.getCurrentEpoch();
+        // Read from the contract, values kept in state can be outdated
+        const [currentEpoch, allTokens, knownContracts, lockedTokensPerEpoch] =
+            await Promise.all([
+                this.contextGetter.getCurrentEpoch(),
+                this.feesCollectorAbi.getAllTokensRaw(),
+                this.feesCollectorAbi.getKnownContractsRaw(),
+                this.feesCollectorAbi.getLockedTokensPerEpochRaw(),
+            ]);
 
         const [
             lastLockedTokensAddWeek,
@@ -122,6 +113,9 @@ export class FeesCollectorSyncService {
         );
 
         const feesCollectorUpdates: Partial<FeesCollectorModel> = {
+            allTokens,
+            knownContracts,
+            lockedTokensPerEpoch,
             lockedTokensPerBlock: lockedTokensPerBlock.toFixed(),
             lastGlobalUpdateWeek,
             undistributedRewards,

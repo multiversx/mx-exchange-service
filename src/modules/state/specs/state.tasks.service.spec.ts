@@ -518,14 +518,16 @@ describe('StateTasksService', () => {
             const task = new TaskDto({ name: StateTasks.REFRESH_FEES_COLLECTOR, args: [] });
             cacheService.zPopMin.mockResolvedValue([JSON.stringify(task)]);
 
+            const updates = { lockedTokensPerEpoch: '86400' };
             (feesCollectorState.getFeesCollector as jest.Mock).mockResolvedValue({});
-            (syncService.getFeesCollectorFeesAndWeeklyRewards as jest.Mock).mockResolvedValue({});
+            (syncService.getFeesCollectorFeesAndWeeklyRewards as jest.Mock).mockResolvedValue(updates);
             (feesCollectorState.updateFeesCollector as jest.Mock).mockResolvedValue(undefined);
 
             await service.processQueuedTasks();
 
             expect(feesCollectorState.getFeesCollector).toHaveBeenCalled();
             expect(syncService.getFeesCollectorFeesAndWeeklyRewards).toHaveBeenCalled();
+            expect(feesCollectorState.updateFeesCollector).toHaveBeenCalledWith(updates);
         });
     });
 

@@ -434,15 +434,12 @@ export class StateSyncService {
             feesCollector.address,
         );
 
-        const { address, allTokens, lockedTokenId, lockedTokensPerEpoch } =
-            feesCollector;
+        const { address, lockedTokenId } = feesCollector;
 
         const feesAndRewards = await this.feesCollectorSync.getRewardsAndFees(
             address,
             time,
-            allTokens,
             lockedTokenId,
-            lockedTokensPerEpoch,
         );
 
         const result: Partial<FeesCollectorModel> = {
