@@ -14,7 +14,7 @@ describe('FeesCollectorSyncService', () => {
         allTokens: ['MEX-123456', 'WEGLD-123456'],
         knownContracts: ['erd1known'],
         lockedTokensPerEpoch: '86400000',
-        lockedTokensPerBlock: '600',
+        lockedTokensPerBlock: '6000',
     };
 
     const time = new WeekTimekeepingModel({
@@ -22,10 +22,13 @@ describe('FeesCollectorSyncService', () => {
         startEpochForWeek: 70,
     });
 
+    let stats: { roundsPerEpoch: number; refreshRate: number };
     let service: FeesCollectorSyncService;
     let weeklyRewardsSync: WeeklyRewardsSyncService;
 
     beforeEach(() => {
+        stats = { roundsPerEpoch: 144000, refreshRate: 600 };
+
         const feesCollectorAbi = {
             getAllTokensRaw: async () => onChain.allTokens,
             getKnownContractsRaw: async () => onChain.knownContracts,
@@ -48,7 +51,7 @@ describe('FeesCollectorSyncService', () => {
                 lockedTokenID: async () => 'XMEX-123456',
             } as unknown as EnergyAbiService,
             {
-                getStats: async () => ({ roundsPerEpoch: 144000 }),
+                getStats: async () => stats,
             } as unknown as MXApiService,
             {
                 getCurrentEpoch: async () => 71,
@@ -69,6 +72,21 @@ describe('FeesCollectorSyncService', () => {
             endWeek: 10,
         });
     });
+
+    it.each([
+        ['24h epoch, 0.6s rounds', 144000, 600, '6000'],
+        ['24h epoch, 6s rounds', 14400, 6000, '6000'],
+        ['4h epoch, 0.6s rounds', 24000, 600, '36000'],
+    ])(
+        'should compute tokens per 6 second block: %s',
+        async (_, roundsPerEpoch, refreshRate, expected) => {
+            stats = { roundsPerEpoch, refreshRate };
+
+            const feesCollector = await service.populateFeesCollector();
+
+            expect(feesCollector.lockedTokensPerBlock).toBe(expected);
+        },
+    );
 
     it('should replace stale state values on refresh', async () => {
         const stateSync: StateSyncService = Object.assign(
@@ -96,7 +114,7 @@ describe('FeesCollectorSyncService', () => {
         ).toEqual([
             ['MEX-123456', '5'],
             ['WEGLD-123456', '5'],
-            // 600 per block * 200 blocks
+            // 600 per round * 200 blocks
             ['MintedXMEX-123456', '120000'],
         ]);
     });

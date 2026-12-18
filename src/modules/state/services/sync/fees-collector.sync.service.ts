@@ -95,11 +95,17 @@ export class FeesCollectorSyncService {
             this.apiService.getStats(),
         ]);
 
-        const lockedTokensPerBlock = new BigNumber(lockedTokensPerEpoch)
+        const lockedTokensPerRound = new BigNumber(lockedTokensPerEpoch)
             .dividedBy(stats.roundsPerEpoch)
             .integerValue();
 
-        const accumulatedFeesUntilNow = lockedTokensPerBlock
+        // Legacy field, expressed per 6 second block
+        const lockedTokensPerBlock = new BigNumber(lockedTokensPerEpoch)
+            .multipliedBy(constantsConfig.LEGACY_ROUND_DURATION_MS)
+            .dividedBy(stats.roundsPerEpoch * stats.refreshRate)
+            .integerValue();
+
+        const accumulatedFeesUntilNow = lockedTokensPerRound
             .multipliedBy(blocksInWeek)
             .toFixed();
 
