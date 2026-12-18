@@ -544,9 +544,7 @@ export class StateTasksService {
     async refreshFeesCollector(): Promise<void> {
         const feesCollector = await this.feesCollectorState.getFeesCollector([
             'address',
-            'allTokens',
             'lockedTokenId',
-            'lockedTokensPerEpoch',
         ]);
 
         const feesCollectorUpdates =
