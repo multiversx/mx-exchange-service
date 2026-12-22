@@ -7,6 +7,7 @@ import { PendingExecutor } from 'src/utils/pending.executor';
 import { Logger } from 'winston';
 import { CacheService } from 'src/services/caching/cache.service';
 import { httpErrorDetails } from 'src/utils/log.utils';
+import { urlPath } from 'src/utils/url.utils';
 
 @Injectable()
 export class MXDataApiService {
@@ -48,7 +49,7 @@ export class MXDataApiService {
     async getTokenPriceRaw(tokenTicker: string): Promise<number> {
         try {
             return await this.get<number>(
-                `v1/quotes/cex/${tokenTicker}?extract=price`,
+                urlPath`v1/quotes/cex/${tokenTicker}?extract=price`,
             );
         } catch (error) {
             this.logger.error(`${MXDataApiService.name}`, error);

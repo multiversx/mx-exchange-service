@@ -17,6 +17,7 @@ import { proxyVersion } from 'src/utils/proxy.utils';
 import { GovernanceType } from '../../utils/governance';
 import { TransactionOptions } from 'src/modules/common/transaction.options';
 import { TransactionModel } from 'src/models/transaction.model';
+import { urlPath } from 'src/utils/url.utils';
 
 @Injectable()
 export class MXProxyService {
@@ -60,7 +61,7 @@ export class MXProxyService {
 
     async getAddressShardID(address: string): Promise<number> {
         const response = await this.getService().doGetGeneric(
-            `address/${address}/shard`,
+            urlPath`address/${address}/shard`,
         );
         return response.shardID;
     }
