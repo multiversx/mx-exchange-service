@@ -1,6 +1,7 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { NativeAuthServer } from '@multiversx/sdk-native-auth-server';
+import { Address } from '@multiversx/sdk-core';
 import { ApiConfigService } from 'src/helpers/api.config.service';
 import { CacheService } from 'src/services/caching/cache.service';
 import { NativeAuthGuard } from '../native.auth.guard';
@@ -20,6 +21,17 @@ const USER = 'erd1user';
 const TARGET = 'erd1target';
 const VALID_ADDRESS =
     'erd1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gq4hu';
+const SIGNER = 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p';
+const HEX_KEY = '0a'.repeat(32);
+const OTHER_PREFIX = new Address(Buffer.alloc(32, 1), 'abc').toBech32();
+const NOT_ERD_ADDRESSES = [
+    '',
+    '..',
+    HEX_KEY,
+    OTHER_PREFIX,
+    VALID_ADDRESS.toUpperCase(),
+    `${VALID_ADDRESS}/..`,
+];
 const BLOCK_HASH = 'ab'.repeat(32);
 const INVALID_BLOCK_HASHES = [
     '',
@@ -40,6 +52,10 @@ function apiConfig(): ApiConfigService {
         getNativeAuthAcceptedOrigins: jest.fn().mockReturnValue([ORIGIN]),
         getImpersonateUrl: jest.fn().mockReturnValue('https://impersonate'),
     } as unknown as ApiConfigService;
+}
+
+function decoded(fields: Record<string, unknown> = {}) {
+    return { address: SIGNER, blockHash: BLOCK_HASH, ...fields };
 }
 
 function gqlRequest(headers: Record<string, string>) {
@@ -81,7 +97,7 @@ describe('Native auth guards', () => {
 
     beforeEach(() => {
         mockValidate.mockReset();
-        mockDecode.mockReset().mockReturnValue({ blockHash: BLOCK_HASH });
+        mockDecode.mockReset().mockReturnValue(decoded());
         (NativeAuthServer as unknown as jest.Mock).mockClear();
     });
 
@@ -136,7 +152,22 @@ describe('Native auth guards', () => {
         it.each(INVALID_BLOCK_HASHES)(
             'denies invalid block hash "%s"',
             async (blockHash) => {
-                mockDecode.mockReturnValue({ blockHash });
+                mockDecode.mockReturnValue(decoded({ blockHash }));
+                const { context } = gqlRequest({
+                    authorization: 'Bearer token',
+                });
+
+                await expect(newGuard().canActivate(context)).resolves.toBe(
+                    false,
+                );
+                expect(mockValidate).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([undefined, 42, ...NOT_ERD_ADDRESSES])(
+            'denies invalid signer address %j',
+            async (address) => {
+                mockDecode.mockReturnValue(decoded({ address }));
                 const { context } = gqlRequest({
                     authorization: 'Bearer token',
                 });
@@ -154,8 +185,10 @@ describe('Native auth guards', () => {
             { multisig: '../path', impersonate: VALID_ADDRESS },
             { impersonate: [VALID_ADDRESS] },
             { impersonate: `${VALID_ADDRESS}/../path` },
+            { multisig: VALID_ADDRESS, impersonate: '../path' },
+            ...NOT_ERD_ADDRESSES.map((impersonate) => ({ impersonate })),
         ])('denies invalid impersonate address %j', async (extraInfo) => {
-            mockDecode.mockReturnValue({ blockHash: BLOCK_HASH, extraInfo });
+            mockDecode.mockReturnValue(decoded({ extraInfo }));
             const { context } = gqlRequest({ authorization: 'Bearer token' });
 
             await expect(newGuard().canActivate(context)).resolves.toBe(false);
@@ -165,10 +198,9 @@ describe('Native auth guards', () => {
         it.each(['impersonate', 'multisig'])(
             'accepts a valid %s address',
             async (key) => {
-                mockDecode.mockReturnValue({
-                    blockHash: BLOCK_HASH,
-                    extraInfo: { [key]: VALID_ADDRESS },
-                });
+                mockDecode.mockReturnValue(
+                    decoded({ extraInfo: { [key]: VALID_ADDRESS } }),
+                );
                 mockValidate.mockResolvedValue(userInfo(VALID_ADDRESS, USER));
                 const { req, context } = gqlRequest({
                     authorization: 'Bearer token',
@@ -242,7 +274,22 @@ describe('Native auth guards', () => {
         it.each(INVALID_BLOCK_HASHES)(
             'denies invalid block hash "%s"',
             async (blockHash) => {
-                mockDecode.mockReturnValue({ blockHash });
+                mockDecode.mockReturnValue(decoded({ blockHash }));
+                const { context } = gqlRequest({
+                    authorization: 'Bearer token',
+                });
+
+                await expect(newGuard().canActivate(context)).resolves.toBe(
+                    false,
+                );
+                expect(mockValidate).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([undefined, 42, ...NOT_ERD_ADDRESSES])(
+            'denies invalid signer address %j',
+            async (address) => {
+                mockDecode.mockReturnValue(decoded({ address }));
                 const { context } = gqlRequest({
                     authorization: 'Bearer token',
                 });
