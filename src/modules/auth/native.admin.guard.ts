@@ -12,6 +12,7 @@ import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { ApiConfigService } from 'src/helpers/api.config.service';
 import { CacheService } from 'src/services/caching/cache.service';
 import { UrlUtils } from '@multiversx/sdk-nestjs-common';
+import { assertSafeTokenPathValues } from './native.auth.token';
 
 @Injectable()
 export class NativeAdminGuard implements CanActivate {
@@ -37,6 +38,7 @@ export class NativeAdminGuard implements CanActivate {
         const authServer = this.getAuthServer();
 
         try {
+            assertSafeTokenPathValues(authServer, jwt);
             const userInfo = await authServer.validate(jwt);
             if (
                 !UrlUtils.isLocalhost(origin) &&

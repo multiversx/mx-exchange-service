@@ -10,8 +10,9 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { ApiConfigService } from 'src/helpers/api.config.service';
 import { CacheService } from 'src/services/caching/cache.service';
-import { AddressUtils, UrlUtils } from '@multiversx/sdk-nestjs-common';
+import { UrlUtils } from '@multiversx/sdk-nestjs-common';
 import { Logger } from 'winston';
+import { assertSafeTokenPathValues } from './native.auth.token';
 
 @Injectable()
 export class NativeAuthGuard implements CanActivate {
@@ -40,7 +41,7 @@ export class NativeAuthGuard implements CanActivate {
         const authServer = this.getAuthServer();
 
         try {
-            this.assertValidImpersonateAddress(authServer, jwt);
+            assertSafeTokenPathValues(authServer, jwt);
             const userInfo = await authServer.validate(jwt);
             if (
                 !UrlUtils.isLocalhost(origin) &&
@@ -76,18 +77,6 @@ export class NativeAuthGuard implements CanActivate {
         } catch (error: any) {
             this.logger.error(`${NativeAuthGuard.name}: ${error.message}`);
             return false;
-        }
-    }
-
-    // The SDK puts this value unescaped in the path of the impersonate URL.
-    private assertValidImpersonateAddress(
-        authServer: NativeAuthServer,
-        jwt: string,
-    ): void {
-        const { extraInfo } = authServer.decode(jwt);
-        const address = extraInfo?.multisig ?? extraInfo?.impersonate;
-        if (address && !AddressUtils.isAddressValid(address)) {
-            throw new Error('Invalid impersonate address');
         }
     }
 
