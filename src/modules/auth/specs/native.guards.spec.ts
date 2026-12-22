@@ -7,15 +7,27 @@ import { NativeAuthGuard } from '../native.auth.guard';
 import { NativeAdminGuard } from '../native.admin.guard';
 
 const mockValidate = jest.fn();
+const mockDecode = jest.fn();
 jest.mock('@multiversx/sdk-native-auth-server', () => ({
     NativeAuthServer: jest.fn().mockImplementation(() => ({
         validate: mockValidate,
+        decode: mockDecode,
     })),
 }));
 
 const ADMIN = 'erd1admin';
 const USER = 'erd1user';
 const TARGET = 'erd1target';
+const VALID_ADDRESS =
+    'erd1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gq4hu';
+const BLOCK_HASH = 'ab'.repeat(32);
+const INVALID_BLOCK_HASHES = [
+    '',
+    'ab',
+    '%2e%2e/path',
+    `${BLOCK_HASH}/path`,
+    `${BLOCK_HASH}?a=`,
+];
 const ORIGIN = 'https://xexchange.com';
 
 const logger: any = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
@@ -69,6 +81,7 @@ describe('Native auth guards', () => {
 
     beforeEach(() => {
         mockValidate.mockReset();
+        mockDecode.mockReset().mockReturnValue({ blockHash: BLOCK_HASH });
         (NativeAuthServer as unknown as jest.Mock).mockClear();
     });
 
@@ -119,6 +132,54 @@ describe('Native auth guards', () => {
 
             await expect(newGuard().canActivate(context)).resolves.toBe(false);
         });
+
+        it.each(INVALID_BLOCK_HASHES)(
+            'denies invalid block hash "%s"',
+            async (blockHash) => {
+                mockDecode.mockReturnValue({ blockHash });
+                const { context } = gqlRequest({
+                    authorization: 'Bearer token',
+                });
+
+                await expect(newGuard().canActivate(context)).resolves.toBe(
+                    false,
+                );
+                expect(mockValidate).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([
+            { impersonate: '../../../path' },
+            { multisig: 'http://localhost/path' },
+            { multisig: '../path', impersonate: VALID_ADDRESS },
+            { impersonate: [VALID_ADDRESS] },
+            { impersonate: `${VALID_ADDRESS}/../path` },
+        ])('denies invalid impersonate address %j', async (extraInfo) => {
+            mockDecode.mockReturnValue({ blockHash: BLOCK_HASH, extraInfo });
+            const { context } = gqlRequest({ authorization: 'Bearer token' });
+
+            await expect(newGuard().canActivate(context)).resolves.toBe(false);
+            expect(mockValidate).not.toHaveBeenCalled();
+        });
+
+        it.each(['impersonate', 'multisig'])(
+            'accepts a valid %s address',
+            async (key) => {
+                mockDecode.mockReturnValue({
+                    blockHash: BLOCK_HASH,
+                    extraInfo: { [key]: VALID_ADDRESS },
+                });
+                mockValidate.mockResolvedValue(userInfo(VALID_ADDRESS, USER));
+                const { req, context } = gqlRequest({
+                    authorization: 'Bearer token',
+                });
+
+                await expect(newGuard().canActivate(context)).resolves.toBe(
+                    true,
+                );
+                expect(req.auth.address).toBe(VALID_ADDRESS);
+            },
+        );
 
         it('ignores impersonation requested by a non-admin', async () => {
             mockValidate.mockResolvedValue(userInfo(USER));
@@ -177,6 +238,21 @@ describe('Native auth guards', () => {
                 UnauthorizedException,
             );
         });
+
+        it.each(INVALID_BLOCK_HASHES)(
+            'denies invalid block hash "%s"',
+            async (blockHash) => {
+                mockDecode.mockReturnValue({ blockHash });
+                const { context } = gqlRequest({
+                    authorization: 'Bearer token',
+                });
+
+                await expect(newGuard().canActivate(context)).resolves.toBe(
+                    false,
+                );
+                expect(mockValidate).not.toHaveBeenCalled();
+            },
+        );
 
         it('allows an admin address', async () => {
             mockValidate.mockResolvedValue(userInfo(ADMIN));

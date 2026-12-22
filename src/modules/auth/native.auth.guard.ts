@@ -12,6 +12,7 @@ import { ApiConfigService } from 'src/helpers/api.config.service';
 import { CacheService } from 'src/services/caching/cache.service';
 import { UrlUtils } from '@multiversx/sdk-nestjs-common';
 import { Logger } from 'winston';
+import { assertSafeTokenPathValues } from './native.auth.token';
 
 @Injectable()
 export class NativeAuthGuard implements CanActivate {
@@ -40,6 +41,7 @@ export class NativeAuthGuard implements CanActivate {
         const authServer = this.getAuthServer();
 
         try {
+            assertSafeTokenPathValues(authServer, jwt);
             const userInfo = await authServer.validate(jwt);
             if (
                 !UrlUtils.isLocalhost(origin) &&
