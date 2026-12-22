@@ -7,6 +7,7 @@ import { DecodeAttributesArgs } from './models/proxy.args';
 import { WrappedLpTokenAttributesModel } from './models/wrappedLpTokenAttributes.model';
 import { ProxyService } from './services/proxy.service';
 import { ProxyAbiService } from './services/proxy.abi.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(() => WrappedLpTokenAttributesModel)
 export class WrappedLpTokenResolver {
@@ -34,7 +35,7 @@ export class WrappedLpTokenResolver {
     @UseGuards(NativeAuthGuard)
     @Query(() => [WrappedLpTokenAttributesModel])
     async wrappedLpTokenAttributes(
-        @Args('args') args: DecodeAttributesArgs,
+        @Args('args', new QueryArgsValidationPipe()) args: DecodeAttributesArgs,
     ): Promise<WrappedLpTokenAttributesModel[]> {
         return this.proxyService.getWrappedLpTokenAttributes(args);
     }

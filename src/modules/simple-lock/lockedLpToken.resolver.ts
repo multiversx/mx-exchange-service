@@ -8,6 +8,7 @@ import {
     LpProxyTokenAttributesModel,
 } from './models/simple.lock.model';
 import { SimpleLockService } from './services/simple.lock.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(LpProxyTokenAttributesModel)
 export class LockedLpTokenResolver {
@@ -42,7 +43,7 @@ export class LockedLpTokenResolver {
     @UseGuards(NativeAuthGuard)
     @Query(() => [LpProxyTokenAttributesModel])
     async lpProxyTokenAttributes(
-        @Args('args') args: DecodeAttributesArgs,
+        @Args('args', new QueryArgsValidationPipe()) args: DecodeAttributesArgs,
     ): Promise<LpProxyTokenAttributesModel[]> {
         return this.simpleLockService.decodeBatchLpTokenProxyAttributes(args);
     }

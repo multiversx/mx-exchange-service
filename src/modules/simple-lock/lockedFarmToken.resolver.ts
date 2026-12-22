@@ -10,6 +10,7 @@ import {
     LpProxyTokenAttributesModel,
 } from './models/simple.lock.model';
 import { SimpleLockService } from './services/simple.lock.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(() => FarmProxyTokenAttributesModel)
 export class LockedFarmTokenResolver {
@@ -46,7 +47,7 @@ export class LockedFarmTokenResolver {
     @UseGuards(NativeAuthGuard)
     @Query(() => [FarmProxyTokenAttributesModel])
     async farmProxyTokenAttributes(
-        @Args('args') args: DecodeAttributesArgs,
+        @Args('args', new QueryArgsValidationPipe()) args: DecodeAttributesArgs,
     ): Promise<FarmProxyTokenAttributesModel[]> {
         return this.simpleLockService.decodeBatchFarmProxyTokenAttributes(args);
     }

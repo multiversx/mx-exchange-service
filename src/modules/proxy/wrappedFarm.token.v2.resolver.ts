@@ -8,6 +8,7 @@ import { WrappedFarmTokenAttributesModelV2 } from './models/wrappedFarmTokenAttr
 import { WrappedLpTokenAttributesModelV2 } from './models/wrappedLpTokenAttributes.model';
 import { ProxyService } from './services/proxy.service';
 import { ProxyPairAbiService } from './services/proxy-pair/proxy.pair.abi.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(() => WrappedFarmTokenAttributesModelV2)
 export class WrappedFarmTokenResolverV2 {
@@ -53,7 +54,7 @@ export class WrappedFarmTokenResolverV2 {
 
     @Query(() => [WrappedFarmTokenAttributesModelV2])
     wrappedFarmTokenAttributesV2(
-        @Args('args')
+        @Args('args', new QueryArgsValidationPipe())
         args: DecodeAttributesArgs,
     ): WrappedFarmTokenAttributesModelV2[] {
         return this.proxyService.getWrappedFarmTokenAttributesV2(args);
