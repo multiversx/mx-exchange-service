@@ -260,6 +260,9 @@ export class ProxyService {
         const farmAddress = await this.farmAbi.getFarmAddressByFarmTokenID(
             farmTokenCollection,
         );
+        if (farmAddress === undefined) {
+            throw new UserInputError('Unknown farm token');
+        }
         const version = farmVersion(farmAddress);
 
         const nftIdentifier = tokenIdentifier(

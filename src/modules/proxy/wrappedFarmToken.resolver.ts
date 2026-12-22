@@ -11,6 +11,7 @@ import { WrappedLpTokenAttributesModel } from './models/wrappedLpTokenAttributes
 import { ProxyService } from './services/proxy.service';
 import { ProxyAbiService } from './services/proxy.abi.service';
 import { ProxyPairAbiService } from './services/proxy-pair/proxy.pair.abi.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(() => WrappedFarmTokenAttributesModel)
 export class WrappedFarmTokenResolver {
@@ -79,7 +80,7 @@ export class WrappedFarmTokenResolver {
     @UseGuards(NativeAuthGuard)
     @Query(() => [WrappedFarmTokenAttributesModel])
     async wrappedFarmTokenAttributes(
-        @Args('args')
+        @Args('args', new QueryArgsValidationPipe())
         args: DecodeAttributesArgs,
     ): Promise<WrappedFarmTokenAttributesModel[]> {
         return this.proxyService.getWrappedFarmTokenAttributes(args);

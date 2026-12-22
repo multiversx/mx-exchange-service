@@ -20,6 +20,7 @@ import { RouterAbiService } from '../router/services/router.abi.service';
 import { alignTimestampTo4HourInterval } from 'src/utils/analytics.utils';
 import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 import { UserInputError } from '@nestjs/apollo';
+import { TokenIdentifierValidationPipe } from 'src/helpers/validators/token.identifier.validator';
 
 @Resolver()
 export class AnalyticsResolver {
@@ -58,7 +59,9 @@ export class AnalyticsResolver {
     }
 
     @Query(() => String)
-    async totalTokenSupply(@Args('tokenID') tokenID: string): Promise<string> {
+    async totalTokenSupply(
+        @Args('tokenID', TokenIdentifierValidationPipe) tokenID: string,
+    ): Promise<string> {
         return (await this.tokenService.tokenMetadata(tokenID)).supply;
     }
 

@@ -8,6 +8,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { PerformanceProfiler } from 'src/utils/performance.profiler';
 import { MetricsCollector } from 'src/utils/metrics.collector';
 import { Address } from '@multiversx/sdk-core';
+import { urlPath } from 'src/utils/url.utils';
 
 @Injectable()
 export class MXGatewayService {
@@ -31,6 +32,7 @@ export class MXGatewayService {
 
         this.config = {
             timeout: mxConfig.proxyTimeout,
+            maxRedirects: 0,
             httpAgent: mxConfig.keepAlive ? httpAgent : null,
             httpsAgent: mxConfig.keepAlive ? httpsAgent : null,
         };
@@ -39,7 +41,7 @@ export class MXGatewayService {
     async getSCStorageKey(address: string, key: string): Promise<any> {
         return await this.doGetGeneric(
             this.getSCStorageKey.name,
-            `address/${address}/key/${Buffer.from(key).toString('hex')}`,
+            urlPath`address/${address}/key/${Buffer.from(key).toString('hex')}`,
             (response) => response.data.value,
         );
     }
@@ -65,8 +67,8 @@ export class MXGatewayService {
 
         const uri =
             fullKey !== ''
-                ? `address/${address}/key/${fullKey}`
-                : `address/${address}/keys`;
+                ? urlPath`address/${address}/key/${fullKey}`
+                : urlPath`address/${address}/keys`;
 
         const response = await this.doGetGeneric(
             this.getSCStorageKey.name,

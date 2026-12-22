@@ -7,12 +7,15 @@ import { DecodeAttributesArgs } from './models/proxy.args';
 import { WrappedFarmTokenAttributesModelV2 } from './models/wrappedFarmTokenAttributes.model';
 import { WrappedLpTokenAttributesModelV2 } from './models/wrappedLpTokenAttributes.model';
 import { ProxyService } from './services/proxy.service';
+import { ProxyPairAbiService } from './services/proxy-pair/proxy.pair.abi.service';
+import { QueryArgsValidationPipe } from 'src/helpers/validators/query.args.validation.pipe';
 
 @Resolver(() => WrappedFarmTokenAttributesModelV2)
 export class WrappedFarmTokenResolverV2 {
     constructor(
         private readonly proxyService: ProxyService,
         private readonly apiService: MXApiService,
+        private readonly proxyPairAbi: ProxyPairAbiService,
     ) {}
 
     @ResolveField()
@@ -30,6 +33,12 @@ export class WrappedFarmTokenResolverV2 {
     async lockedLpProxyTokenAttributes(
         parent: WrappedFarmTokenAttributesModelV2,
     ): Promise<WrappedLpTokenAttributesModelV2> {
+        const wrappedLpTokenID = await this.proxyPairAbi.wrappedLpTokenID(
+            scAddress.proxyDexAddress.v2,
+        );
+        if (parent.proxyFarmingToken.tokenIdentifier !== wrappedLpTokenID) {
+            return null;
+        }
         const wrappedLpToken = await this.apiService.getNftByTokenIdentifier(
             scAddress.proxyDexAddress.v2,
             tokenIdentifier(
@@ -45,7 +54,7 @@ export class WrappedFarmTokenResolverV2 {
 
     @Query(() => [WrappedFarmTokenAttributesModelV2])
     wrappedFarmTokenAttributesV2(
-        @Args('args')
+        @Args('args', new QueryArgsValidationPipe())
         args: DecodeAttributesArgs,
     ): WrappedFarmTokenAttributesModelV2[] {
         return this.proxyService.getWrappedFarmTokenAttributesV2(args);

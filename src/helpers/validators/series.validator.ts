@@ -1,4 +1,5 @@
 import { Address } from '@multiversx/sdk-core';
+import { TokenUtils } from '@multiversx/sdk-nestjs-common';
 import {
     registerDecorator,
     ValidationOptions,
@@ -12,7 +13,7 @@ export class IsValidSeriesConstraint implements ValidatorConstraintInterface {
         try {
             return !Address.newFromBech32(series).isEmpty();
         } catch (error) {
-            if (this.isValidTokenIdentifier(series)) {
+            if (TokenUtils.isToken(series)) {
                 return true;
             }
 
@@ -23,10 +24,6 @@ export class IsValidSeriesConstraint implements ValidatorConstraintInterface {
     defaultMessage() {
         // here you can provide default error message if validation failed
         return 'Invalid series';
-    }
-
-    private isValidTokenIdentifier(tokenID: string): boolean {
-        return tokenID.split('-').length == 2;
     }
 }
 

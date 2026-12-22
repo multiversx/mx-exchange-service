@@ -19,6 +19,7 @@ import {
 } from 'src/utils/token.type.compare';
 import { PendingExecutor } from 'src/utils/pending.executor';
 import { MXProxyService } from './mx.proxy.service';
+import { urlPath } from 'src/utils/url.utils';
 
 type GenericGetArgs = {
     methodName: string;
@@ -50,6 +51,7 @@ export class MXApiService {
             this.apiConfigService.getApiUrl(),
             {
                 timeout: mxConfig.proxyTimeout,
+                maxRedirects: 0,
                 httpAgent: mxConfig.keepAlive ? httpAgent : null,
                 httpsAgent: mxConfig.keepAlive ? httpsAgent : null,
                 headers: {
@@ -131,14 +133,14 @@ export class MXApiService {
     ): Promise<number> {
         return await this.doGetGeneric<number>(
             this.getStats.name,
-            `blocks/count?epoch=${epoch}&shard=${shardId}`,
+            urlPath`blocks/count?epoch=${epoch}&shard=${shardId}`,
         );
     }
 
     async getAccountStats(address: string): Promise<any | undefined> {
         return await this.doGetGeneric(
             this.getAccountStats.name,
-            `accounts/${address}`,
+            urlPath`accounts/${address}`,
         );
     }
 
@@ -146,7 +148,7 @@ export class MXApiService {
         try {
             const rawToken = await this.doGetGeneric<EsdtToken>(
                 this.getToken.name,
-                `tokens/${tokenID}`,
+                urlPath`tokens/${tokenID}`,
             );
             const esdtToken = new EsdtToken(rawToken);
             if (!isEsdtToken(esdtToken)) {
@@ -171,7 +173,7 @@ export class MXApiService {
         try {
             const rawCollection = await this.doGetGeneric(
                 this.getNftCollection.name,
-                `collections/${tokenID}`,
+                urlPath`collections/${tokenID}`,
             );
             const collection = new NftCollection(rawCollection);
             if (!isNftCollection(collection)) {
@@ -192,14 +194,14 @@ export class MXApiService {
     async getTokensCountForUser(address: string): Promise<number> {
         return this.doGetGeneric<number>(
             this.getTokensCountForUser.name,
-            `accounts/${address}/tokens/count`,
+            urlPath`accounts/${address}/tokens/count`,
         );
     }
 
     async getNftsCountForUser(address: string): Promise<number> {
         return this.doGetGeneric<number>(
             this.getNftsCountForUser.name,
-            `accounts/${address}/nfts/count`,
+            urlPath`accounts/${address}/nfts/count`,
         );
     }
 
@@ -211,7 +213,7 @@ export class MXApiService {
         const profiler = new PerformanceProfiler('user_tokens');
         const userTokens = await this.doGetGeneric<EsdtToken[]>(
             this.getTokensForUser.name,
-            `accounts/${address}/tokens?from=${from}&size=${size}`,
+            urlPath`accounts/${address}/tokens?from=${from}&size=${size}`,
         );
         profiler.stop();
         MetricsCollector.setApiCall(
@@ -239,7 +241,7 @@ export class MXApiService {
     ): Promise<EsdtToken> {
         return this.doGetGeneric<EsdtToken>(
             this.getTokenForUser.name,
-            `accounts/${address}/tokens/${tokenID}`,
+            urlPath`accounts/${address}/tokens/${tokenID}`,
         );
     }
 
@@ -261,7 +263,7 @@ export class MXApiService {
     ): Promise<NftToken[]> {
         const nfts: NftToken[] = await this.genericGetExecutor.execute({
             methodName: this.getNftsForUser.name,
-            resourceUrl: `accounts/${address}/nfts?type=${type}&size=${constantsConfig.MAX_USER_NFTS}&fields=identifier,collection,ticker,decimals,timestamp,attributes,nonce,type,name,creator,royalties,uris,url,tags,balance,assets`,
+            resourceUrl: urlPath`accounts/${address}/nfts?type=${type}&size=${constantsConfig.MAX_USER_NFTS}&fields=identifier,collection,ticker,decimals,timestamp,attributes,nonce,type,name,creator,royalties,uris,url,tags,balance,assets`,
         });
 
         for (const nft of nfts) {
@@ -286,9 +288,7 @@ export class MXApiService {
         }
         const nfts = await this.genericGetExecutor.execute({
             methodName: this.getNftsAttributesForUser.name,
-            resourceUrl: `accounts/${address}/nfts?type=${type}&fields=attributes&identifiers=${identifiers.join(
-                ',',
-            )}`,
+            resourceUrl: urlPath`accounts/${address}/nfts?type=${type}&fields=attributes&identifiers=${identifiers}`,
         });
         return nfts.map((nft) => nft.attributes);
     }
@@ -299,7 +299,7 @@ export class MXApiService {
     ): Promise<NftToken> {
         return await this.doGetGeneric<NftToken>(
             this.getNftByTokenIdentifier.name,
-            `accounts/${address}/nfts/${nftIdentifier}?fields=identifier,collection,ticker,decimals,timestamp,attributes,nonce,type,name,creator,royalties,uris,url,tags,balance,assets`,
+            urlPath`accounts/${address}/nfts/${nftIdentifier}?fields=identifier,collection,ticker,decimals,timestamp,attributes,nonce,type,name,creator,royalties,uris,url,tags,balance,assets`,
         );
     }
 
@@ -309,7 +309,7 @@ export class MXApiService {
     ): Promise<string> {
         const response = await this.doGetGeneric<NftToken>(
             this.getNftAttributesByTokenIdentifier.name,
-            `accounts/${address}/nfts/${nftIdentifier}?fields=attributes`,
+            urlPath`accounts/${address}/nfts/${nftIdentifier}?fields=attributes`,
         );
         return response.attributes;
     }
@@ -317,14 +317,14 @@ export class MXApiService {
     async getCurrentNonce(shardId: number): Promise<any> {
         return this.doGetGeneric(
             this.getCurrentNonce.name,
-            `network/status/${shardId}`,
+            urlPath`network/status/${shardId}`,
         );
     }
 
     async getCurrentBlockNonce(shardId: number): Promise<number> {
         const latestBlock = await this.doGetGeneric(
             this.getCurrentNonce.name,
-            `blocks?size=1&shard=${shardId}`,
+            urlPath`blocks?size=1&shard=${shardId}`,
         );
         return latestBlock[0].nonce;
     }
@@ -332,7 +332,7 @@ export class MXApiService {
     async getBlockByNonce(shardId: number, nonce: number): Promise<any> {
         const blocks = await this.doGetGeneric(
             this.getBlockByNonce.name,
-            `blocks?nonce=${nonce}&shard=${shardId}`,
+            urlPath`blocks?nonce=${nonce}&shard=${shardId}`,
         );
 
         return blocks[0] ?? undefined;
@@ -341,7 +341,7 @@ export class MXApiService {
     async getShardTimestamp(shardId: number): Promise<number> {
         const latestShardBlock = await this.doGetGeneric(
             this.getShardTimestamp.name,
-            `blocks?from=0&size=1&shard=${shardId}`,
+            urlPath`blocks?from=0&size=1&shard=${shardId}`,
         );
         return latestShardBlock[0].timestamp;
     }
@@ -353,7 +353,7 @@ export class MXApiService {
     ): Promise<any> {
         return await this.doGetGeneric(
             this.getTransactions.name,
-            `transactions?receiverShard=${receiverShard}&after=${after}&before=${before}`,
+            urlPath`transactions?receiverShard=${receiverShard}&after=${after}&before=${before}`,
         );
     }
 
@@ -364,7 +364,7 @@ export class MXApiService {
     }): Promise<any> {
         return await this.doGetGeneric(
             this.getTransactions.name,
-            `transactions?sender=${sender}&receiver=${receiver}&function=${functionName}`,
+            urlPath`transactions?sender=${sender}&receiver=${receiver}&function=${functionName}`,
         );
     }
 }

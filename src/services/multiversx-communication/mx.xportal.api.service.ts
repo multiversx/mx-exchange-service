@@ -41,6 +41,7 @@ export class XPortalApiService {
                     headers: {
                         'x-notifications-api-key': apiKey,
                     },
+                    skipRedirects: true,
                 },
             );
 
