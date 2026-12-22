@@ -213,6 +213,9 @@ export class SimpleLockService {
         const farmAddress = await this.farmAbi.getFarmAddressByFarmTokenID(
             farmTokenID,
         );
+        if (farmAddress === undefined) {
+            throw new UserInputError('Unknown farm token');
+        }
         const version = farmVersion(farmAddress);
         const farmTokenIdentifier = tokenIdentifier(
             farmTokenID,
