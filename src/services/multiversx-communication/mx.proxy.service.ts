@@ -43,6 +43,7 @@ export class MXProxyService {
             this.apiConfigService.getGatewayUrl(),
             {
                 timeout: mxConfig.proxyTimeout,
+                maxRedirects: 0,
                 httpAgent: mxConfig.keepAlive ? httpAgent : null,
                 httpsAgent: mxConfig.keepAlive ? httpsAgent : null,
                 headers: {

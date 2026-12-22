@@ -26,6 +26,7 @@ export class MXDataApiService {
                 try {
                     const result = await axios.get<T>(
                         `${this.BASE_URL}/${uri}`,
+                        { maxRedirects: 0 },
                     );
                     return result.data;
                 } catch (error: any) {

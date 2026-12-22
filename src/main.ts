@@ -19,8 +19,10 @@ import { DEX_STATE_PACKAGE_NAME } from './microservices/dex-state/interfaces/dex
 import { join } from 'path';
 import { ReflectionService } from '@grpc/reflection';
 import { configurePublicHttpPipeline } from './utils/public.edge';
+import { disableAxiosRedirects } from './utils/outbound.http';
 
 async function bootstrap() {
+    disableAxiosRedirects();
     BigNumber.config({ EXPONENTIAL_AT: [-30, 30] });
 
     const app = await NestFactory.create<NestExpressApplication>(

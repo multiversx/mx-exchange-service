@@ -119,7 +119,7 @@ export class CurrencyConverterService {
 
             const latestRes = await this.apiService.get(
                 `${apiEndpoint}/latest.json`,
-                { params },
+                { params, skipRedirects: true },
             );
             const currenciesRes = await this.fiatCurrencies();
 
@@ -185,6 +185,7 @@ export class CurrencyConverterService {
             const apiEndpoint = this.apiConfig.getOpenExchangeRateUrl();
             const currenciesRes = await this.apiService.get(
                 `${apiEndpoint}/currencies.json`,
+                { skipRedirects: true },
             );
 
             return currenciesRes.data;

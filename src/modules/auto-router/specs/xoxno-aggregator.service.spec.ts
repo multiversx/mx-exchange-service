@@ -97,6 +97,7 @@ describe('XoxnoAggregatorService', () => {
                         referralId: mockReferralID,
                     },
                     timeout: 10000,
+                    maxRedirects: 0,
                 },
             );
         });

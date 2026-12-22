@@ -50,7 +50,7 @@ export class DustConverterService {
             const response = await axios.post(
                 `${this.baseUrl}/multi-swap`,
                 requestBody,
-                { timeout: 10000 },
+                { timeout: 10000, maxRedirects: 0 },
             );
 
             return this.mapResponse(response.data);

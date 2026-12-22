@@ -60,6 +60,7 @@ export class XoxnoAggregatorService {
             const response = await axios.get(`${this.baseUrl}/quote`, {
                 params,
                 timeout: 10000,
+                maxRedirects: 0,
             });
 
             return this.mapResponse(response.data);

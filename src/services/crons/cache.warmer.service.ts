@@ -104,6 +104,7 @@ export class CacheWarmerService {
                                     'Content-Type': 'application/json',
                                     'no-cache': true,
                                 },
+                                maxRedirects: 0,
                             },
                         );
 
