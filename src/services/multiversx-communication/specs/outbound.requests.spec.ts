@@ -58,6 +58,17 @@ describe('Outbound request URLs', () => {
             expect(server.requests[0]).toContain('type=MetaESDT%26size%3D1&');
         });
 
+        it('sends identifier lists with literal commas', async () => {
+            await service.getNftsAttributesForUser(ADDRESS, 'MetaESDT', [
+                'LKMEX-aab910-01',
+                'LKMEX-aab910-0a#',
+            ]);
+
+            expect(server.requests).toEqual([
+                `/accounts/${ADDRESS}/nfts?type=MetaESDT&fields=attributes&identifiers=LKMEX-aab910-01,LKMEX-aab910-0a%23`,
+            ]);
+        });
+
         it.each(['..', '.', ''])(
             'rejects address %j without a request',
             async (address) => {

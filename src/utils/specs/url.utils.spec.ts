@@ -29,6 +29,21 @@ describe('url utils', () => {
             ).toBe('accounts/..%2Fadmin/nfts/A-01%23?fields=a,b&size=10');
         });
 
+        it('encodes list items one by one and keeps commas', () => {
+            const ids = ['A-01', 'B/02', 'C#03'];
+
+            expect(urlPath`nfts?identifiers=${ids}`).toBe(
+                'nfts?identifiers=A-01,B%2F02,C%2303',
+            );
+        });
+
+        it.each([[[]], [['A-01', '..']], [['A-01', '']]])(
+            'throws on list %j',
+            (ids) => {
+                expect(() => urlPath`nfts?identifiers=${ids}`).toThrow();
+            },
+        );
+
         it('throws on a dot segment', () => {
             const address = '..';
 

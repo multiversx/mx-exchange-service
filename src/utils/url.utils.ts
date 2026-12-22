@@ -10,6 +10,17 @@ export function encodeUrlComponent(value: unknown): string {
     return encodeURIComponent(text);
 }
 
+// Arrays become comma lists: each item encoded, commas kept literal.
+function encodeUrlValue(value: unknown): string {
+    if (!Array.isArray(value)) {
+        return encodeUrlComponent(value);
+    }
+    if (value.length === 0) {
+        throw new Error('Missing URL component');
+    }
+    return value.map(encodeUrlComponent).join(',');
+}
+
 // Tag for resource URLs: every interpolated value is encoded.
 export function urlPath(
     strings: TemplateStringsArray,
@@ -18,7 +29,7 @@ export function urlPath(
     return strings.reduce(
         (path, part, index) =>
             index < values.length
-                ? path + part + encodeUrlComponent(values[index])
+                ? path + part + encodeUrlValue(values[index])
                 : path + part,
         '',
     );

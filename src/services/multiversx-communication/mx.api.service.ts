@@ -288,9 +288,7 @@ export class MXApiService {
         }
         const nfts = await this.genericGetExecutor.execute({
             methodName: this.getNftsAttributesForUser.name,
-            resourceUrl: urlPath`accounts/${address}/nfts?type=${type}&fields=attributes&identifiers=${identifiers.join(
-                ',',
-            )}`,
+            resourceUrl: urlPath`accounts/${address}/nfts?type=${type}&fields=attributes&identifiers=${identifiers}`,
         });
         return nfts.map((nft) => nft.attributes);
     }
